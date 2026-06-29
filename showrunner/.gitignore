@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.env
+out/*.mp4
+out/*.png
+out/*.wav
+out/*.srt
+.pytest_cache/
+.DS_Store

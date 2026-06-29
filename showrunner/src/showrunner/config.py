@@ -1,0 +1,106 @@
+"""Central configuration: model IDs, the cheap-draft vs expensive-final split,
+pricing (for the budget ledger), and run mode.
+
+Pricing figures are Singapore/International list rates captured early-mid 2026
+from the design analysis. CONFIRM live rates + model IDs in the Model Studio
+console before relying on the budget numbers.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from enum import Enum
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+def _flag(name: str, default: str = "0") -> bool:
+    return os.getenv(name, default).strip() not in ("", "0", "false", "False")
+
+
+MOCK = _flag("SHOWRUNNER_MOCK", "1")
+
+DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY", "")
+DASHSCOPE_BASE_URL = os.getenv(
+    "DASHSCOPE_BASE_URL", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+)
+DASHSCOPE_REST_BASE = os.getenv(
+    "DASHSCOPE_REST_BASE", "https://dashscope-intl.aliyuncs.com/api/v1"
+)
+
+EPISODE_BUDGET_USD = float(os.getenv("EPISODE_BUDGET_USD", "10"))
+# 6-8 clips × 5s — the optimised demo episode format.
+MAX_CLIPS = int(os.getenv("MAX_CLIPS", "8"))
+CRITIC_SCORE_THRESHOLD = float(os.getenv("CRITIC_SCORE_THRESHOLD", "8.0"))
+MAX_REVISIONS = int(os.getenv("MAX_REVISIONS", "10"))  # 0 = unlimited
+
+
+class Tier(str, Enum):
+    """Per-stage quality tier. DRAFT is cheap and disposable; FINAL is paid for
+    only after the critic loop approves."""
+
+    DRAFT = "draft"
+    FINAL = "final"
+
+
+# --- Text / reasoning models (OpenAI-compatible chat) ---------------------
+TEXT_MODELS = {
+    Tier.DRAFT: "qwen-flash",   # cheap drafts, routing, prompt-expansion
+    Tier.FINAL: "qwen-plus",    # workhorse for scene writing + critique
+}
+# Reserved for the final story-bible pass / hardest narrative reasoning:
+TEXT_MODEL_MAX = "qwen3-max"
+VL_MODEL = "qwen-vl-plus"       # storyboard/identity QA on keyframes & clips
+
+# --- Image (keyframes / storyboards) -------------------------------------
+IMAGE_MODEL = "qwen-image"          # locked character reference
+IMAGE_EDIT_MODEL = "qwen-image-edit"  # same character in each pose/scene
+
+# --- Video (the expensive stage) -----------------------------------------
+# Wan bills per second of *successfully* generated video (pay-for-success).
+VIDEO_MODELS = {
+    Tier.DRAFT: "wan2.2-i2v-flash",  # 480p draft workhorse
+    Tier.FINAL: "wan2.6-i2v",        # 1080p final, with audio
+}
+
+# --- TTS ------------------------------------------------------------------
+TTS_MODEL = "cosyvoice-v3-flash"
+
+# --- Resolution presets (9:16 vertical) ----------------------------------
+SIZE_480P = "720*1280"   # Wan "size" param; 480p-class vertical draft
+SIZE_1080P = "1080*1920"
+
+# --- Pricing table (USD) for the budget ledger ----------------------------
+# video: USD per second; text: USD per 1M tokens (in, out); image: per image.
+PRICES = {
+    "wan2.2-i2v-flash": {"480p": 0.015, "720p": 0.036},
+    "wan2.2-i2v-plus": {"480p": 0.02, "1080p": 0.10},
+    "wan2.6-i2v": {"720p": 0.10, "1080p": 0.15},
+    "wan2.6-i2v-flash": {"720p": 0.05, "1080p": 0.075},
+    "wan2.2-kf2v-flash": {"480p": 0.015, "720p": 0.036, "1080p": 0.07},
+    "qwen-flash": {"in": 0.05, "out": 0.40},
+    "qwen-plus": {"in": 0.40, "out": 1.20},
+    "qwen3-max": {"in": 1.20, "out": 6.00},
+    "qwen-image": {"image": 0.035},
+    "qwen-image-edit": {"image": 0.05},
+    "cosyvoice-v3-flash": {"per_10k_chars": 0.13},
+}
+
+
+# All clips use the same resolution split:
+#   DRAFT pass  → 480p  (wan2.2-i2v-flash, ~$0.60 for 8×5s) — iterate freely
+#   FINAL pass  → 1080p (wan2.6-i2v + R2V,  ~$6.00 for 8×5s) — once, after human approval
+# No per-shot bulk/hero distinction: the 6-8 clip count makes full-1080p finals
+# affordable ($6 flat), so all finals are native 1080p.
+DRAFT_SIZE = SIZE_480P
+FINAL_SIZE = SIZE_1080P
+
+
+def text_model(tier: Tier) -> str:
+    return TEXT_MODELS[tier]
+
+
+def video_model(tier: Tier) -> str:
+    return VIDEO_MODELS[tier]
