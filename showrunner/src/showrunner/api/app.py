@@ -18,6 +18,7 @@ from pydantic import BaseModel
 
 from ..graph import build_graph, run_pipeline, _OUT_DIR
 from ..state import ShowState
+from ..agents import trend_scout
 
 app = FastAPI(title="AI Showrunner", version="0.1.0")
 
@@ -32,6 +33,43 @@ class RunRequest(BaseModel):
 
 class ApproveRequest(BaseModel):
     approved: bool = True
+
+
+@app.get("/trends/genres")
+def get_genres() -> dict:
+    """List all available genres for trend scouting."""
+    return {"genres": list(trend_scout.list_genres().keys())}
+
+
+@app.get("/trends/{genre}")
+def get_trends(genre: str, refresh: bool = False) -> dict:
+    """Fetch top-5 trending ideas for a genre (cached daily).
+
+    Use ?refresh=true to force a fresh fetch bypassing the cache.
+    """
+    ideas = trend_scout.fetch(genre, n=5, force_refresh=refresh)
+    return {
+        "genre": genre,
+        "count": len(ideas),
+        "ideas": [
+            {
+                "index": i + 1,
+                "title": idea.title,
+                "source": idea.source,
+                "description": idea.description,
+                "view_count": idea.view_count,
+                "url": idea.url,
+                "brief": idea.as_brief(),
+            }
+            for i, idea in enumerate(ideas)
+        ],
+    }
+
+
+@app.get("/trends")
+def get_ai_shorts_trends() -> dict:
+    """Convenience: top-5 trends for AI-generated shorts specifically."""
+    return get_trends("AI Generated Shorts")
 
 
 @app.post("/run", status_code=202)
@@ -83,8 +121,12 @@ def approve_run(run_id: str, req: ApproveRequest) -> dict:
         raise HTTPException(400, "Run is not awaiting approval")
 
     cfg = {"configurable": {"thread_id": run_id}}
-    # Resume from the human_gate node; pass human_approved=True
-    result = _graph.invoke({"human_approved": req.approved}, config=cfg)
+    if not req.approved:
+        _runs[run_id]["status"] = "rejected"
+        return _runs[run_id]
+    # Resume from the human_gate interrupt (None = LangGraph resume pattern).
+    # The human_gate node sets human_approved=True itself.
+    result = _graph.invoke(None, config=cfg)
     state = ShowState(**result)
 
     _runs[run_id] = {

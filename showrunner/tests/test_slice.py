@@ -7,18 +7,33 @@ import os, tempfile
 os.environ["SHOWRUNNER_MOCK"] = "1"
 
 
-def test_dev_slice_produces_mp4():
-    """Run the dev slice in mock mode; expect a real MP4 file to be created."""
+def test_pipeline_pauses_at_human_gate():
+    """Without approval, the graph pauses at the human gate before video spend."""
     import showrunner.graph as gmod
     with tempfile.TemporaryDirectory() as tmp:
         gmod._OUT_DIR = tmp
         from showrunner.graph import run_pipeline
-        state = run_pipeline(brief="a revenge story", thread_id="test-slice", out_dir=tmp)
-        # In mock mode the graph auto-approves (human_approved handled in node)
-        # Final video may not be set if graph still paused at human_gate.
-        # Just assert no crash and state is valid.
+        state = run_pipeline(brief="a revenge story", thread_id="test-gate", out_dir=tmp)
         assert state.brief == "a revenge story"
-        assert state.logline != "" or state.genre != ""  # writer ran
+        assert state.logline or state.genre        # writer ran
+        assert len(state.shots) == 8               # director + art-director ran
+        assert state.final_video is None           # paused before video
+        assert all(s.clip is None for s in state.shots)  # no video spend yet
+
+
+def test_pipeline_auto_approve_produces_mp4():
+    """With auto_approve, the full pipeline runs and writes a real MP4."""
+    import os
+    import showrunner.graph as gmod
+    with tempfile.TemporaryDirectory() as tmp:
+        gmod._OUT_DIR = tmp
+        from showrunner.graph import run_pipeline
+        state = run_pipeline(brief="a revenge story", thread_id="test-full",
+                             out_dir=tmp, auto_approve=True)
+        assert state.final_video is not None
+        assert os.path.exists(state.final_video)
+        assert all(s.clip for s in state.shots)    # every shot animated
+        assert 0 < state.spent_usd < 10.0          # within budget cap, accumulated
 
 
 def test_writer_agent():

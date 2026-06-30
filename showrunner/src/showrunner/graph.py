@@ -27,8 +27,13 @@ _OUT_DIR = "out"
 
 
 def _make_ledger(state: ShowState) -> BudgetLedger:
+    """Create a ledger seeded with the run's cumulative spend so the budget
+    guard checks the TOTAL across all prior nodes (not just this node), and
+    sync_to_state writes back the new cumulative total."""
     ledger = BudgetLedger()
-    ledger.entries = []  # fresh per-node; total is tracked in state.spent_usd
+    if state.spent_usd > 0:
+        # Seed prior spend as a single baseline entry.
+        ledger.charge("prior_nodes", state.spent_usd)
     return ledger
 
 
@@ -164,13 +169,19 @@ def build_graph(checkpointer=None):
     )
 
 
-def run_pipeline(brief: str, thread_id: str = "default", out_dir: str = "out") -> ShowState:
+def run_pipeline(
+    brief: str,
+    thread_id: str = "default",
+    out_dir: str = "out",
+    auto_approve: bool = False,
+) -> ShowState:
     """Convenience wrapper: run the full pipeline from a brief string.
 
     In production, call build_graph() with a PostgresSaver checkpointer.
-    For the human interrupt, call this twice:
-      1st call: runs up to human_gate, returns with human_approved=False
-      2nd call (after approval): resumes from human_gate
+    The pipeline pauses at the human_gate interrupt before any video spend:
+      - auto_approve=False (default): returns at the gate (human_approved=False);
+        resume with graph.invoke(None, config=cfg).
+      - auto_approve=True: resumes automatically through the expensive zone.
     """
     global _OUT_DIR
     _OUT_DIR = out_dir
@@ -180,4 +191,11 @@ def run_pipeline(brief: str, thread_id: str = "default", out_dir: str = "out") -
     initial = ShowState(brief=brief)
 
     result = graph.invoke(initial.model_dump(), config=cfg)
-    return ShowState(**result)
+    state = ShowState(**result)
+
+    if auto_approve and not state.halted and not state.final_video:
+        # Resume past the human_gate interrupt (None = LangGraph resume).
+        result = graph.invoke(None, config=cfg)
+        state = ShowState(**result)
+
+    return state

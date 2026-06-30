@@ -36,6 +36,16 @@ MAX_CLIPS = int(os.getenv("MAX_CLIPS", "8"))
 CRITIC_SCORE_THRESHOLD = float(os.getenv("CRITIC_SCORE_THRESHOLD", "8.0"))
 MAX_REVISIONS = int(os.getenv("MAX_REVISIONS", "10"))  # 0 = unlimited
 
+# --- Trend Scout ---------------------------------------------------------
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
+TREND_CACHE_TTL_HOURS = int(os.getenv("TREND_CACHE_TTL_HOURS", "24"))
+
+# --- Trend Scout video frame analysis ------------------------------------
+# Number of keyframes to extract from each trending video for VL analysis.
+VIDEO_ANALYSIS_FRAMES = int(os.getenv("VIDEO_ANALYSIS_FRAMES", "6"))
+# Duration in seconds to download from the start of each video.
+VIDEO_ANALYSIS_DURATION_S = int(os.getenv("VIDEO_ANALYSIS_DURATION_S", "30"))
+
 
 class Tier(str, Enum):
     """Per-stage quality tier. DRAFT is cheap and disposable; FINAL is paid for
