@@ -15,7 +15,7 @@ def run(state: ShowState, ledger: BudgetLedger, out_dir: str = "out") -> ShowSta
     """Voiceover agent node. Synthesises narration for all shots."""
     tts = TTSClient(ledger, out_dir=out_dir)
     char = state.character
-    voice = "longxiaochun"  # default; swap for voice cloning in future
+    voice = config.TTS_VOICE  # cosyvoice-v3 voice; swap for voice cloning later
 
     updated_shots: list[Shot] = []
     for shot in state.shots:

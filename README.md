@@ -105,10 +105,11 @@ Infrastructure (Alibaba Cloud)
 ## Project structure
 
 ```
-showrunner/
+<project-root>/                      ← run all commands from here (where pyproject.toml lives)
 ├── LICENSE                          MIT — required for hackathon submission
 ├── pyproject.toml                   Dependencies and build config
 ├── .env.example                     Copy to .env and fill in your keys
+├── .venv/                           Virtual environment (create fresh if path changed)
 │
 ├── src/showrunner/
 │   ├── config.py                    Model IDs, pricing, budget cap, env flags
@@ -161,20 +162,32 @@ showrunner/
 
 - Python ≥ 3.11
 - ffmpeg (`brew install ffmpeg` on macOS)
-- yt-dlp (`pip install yt-dlp`) — for Trend Scout video frame analysis (LIVE mode only)
+- yt-dlp — installed automatically via `pip install -e` (for Trend Scout video frame analysis, LIVE mode only)
 - A Qwen Cloud / Model Studio API key ([DashScope](https://dashscope-intl.aliyuncs.com/compatible-mode/v1))
 
 ### 1. Clone and install
 
+The project root is the cloned directory itself — **do not `cd` into a subdirectory**.
+
 ```bash
 git clone <your-repo-url>
-cd showrunner
+cd <repo-folder>                   # e.g. cd "Qwen Short's maker"
 
-python -m venv .venv
+# Create a fresh venv (never reuse one from a different path — venvs store absolute paths)
+python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
+
 pip install -e ".[api,dev]"
 pip install pillow                  # for mock keyframe generation
 ```
+
+> **If you moved or renamed the project folder**, the existing `.venv` will be broken (venvs embed absolute paths). Delete it and recreate:
+> ```bash
+> rm -rf .venv
+> python3 -m venv .venv
+> source .venv/bin/activate
+> pip install -e ".[api,dev]" && pip install pillow
+> ```
 
 ### 2. Configure environment
 

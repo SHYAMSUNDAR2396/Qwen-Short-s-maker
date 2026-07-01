@@ -195,3 +195,7 @@ def _print_keyframe_review(state: ShowState) -> None:
         print(f"    VL score  : {score_bar} {s.vl_score:.1f}/10")
         print()
     print(f"{'='*62}")
+
+
+if __name__ == "__main__":
+    main()

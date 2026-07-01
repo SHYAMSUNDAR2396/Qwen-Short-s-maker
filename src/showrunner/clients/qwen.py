@@ -6,6 +6,7 @@ token counts so cost tests are meaningful.
 """
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 from typing import Any, Optional
@@ -17,6 +18,17 @@ from ..budget import BudgetLedger
 def _estimate_tokens(text: str) -> int:
     # Rough 4-chars-per-token heuristic; only used for the budget ledger.
     return max(1, len(text) // 4)
+
+
+def _image_to_url(path_or_url: str) -> str:
+    """Return http(s)/data URLs as-is; encode a local image path as a base64
+    data URI. The remote VL model cannot fetch local paths or file:// URIs."""
+    if path_or_url.startswith(("http://", "https://", "data:")):
+        return path_or_url
+    p = Path(path_or_url)
+    ext = p.suffix.lower().lstrip(".")
+    mime = "jpeg" if ext in ("jpg", "jpeg") else (ext or "png")
+    return f"data:image/{mime};base64," + base64.b64encode(p.read_bytes()).decode()
 
 
 class QwenClient:
@@ -72,7 +84,7 @@ class QwenClient:
 
         content = [
             {"type": "text", "text": question + " Reply as JSON {match, score, notes}."},
-            {"type": "image_url", "image_url": {"url": image_path}},
+            {"type": "image_url", "image_url": {"url": _image_to_url(image_path)}},
         ]
         resp = self._client.chat.completions.create(
             model=model,
@@ -110,9 +122,9 @@ class QwenClient:
 
         content: list[dict] = []
         for p in image_paths:
-            # Convert local path to file URI; real URLs passed as-is
-            url = p if p.startswith("http") else Path(p).resolve().as_uri()
-            content.append({"type": "image_url", "image_url": {"url": url}})
+            # Local paths → base64 data URI; real URLs passed as-is. The remote
+            # VL model cannot fetch local paths or file:// URIs.
+            content.append({"type": "image_url", "image_url": {"url": _image_to_url(p)}})
         content.append({"type": "text", "text": prompt})
 
         resp = self._client.chat.completions.create(
@@ -131,6 +143,34 @@ class QwenClient:
 
         # Return schema-correct stubs matched by keyword to avoid infinite loops.
         p = prompt.lower()
+        if "short-drama series" in p or ("series" in p and "cliffhanger" in p):
+            return json.dumps({
+                "title": "Ashes of the Lin Estate",
+                "genre": "revenge thriller",
+                "logline": "A disowned heir returns to burn down the empire that erased her.",
+                "characters": [
+                    {"name": "Lin Wan", "role": "protagonist",
+                     "description": "sharp-eyed young woman in a crimson qipao, jade earrings, cold composure",
+                     "voice_style": "calm and determined"},
+                    {"name": "Chairman Gu", "role": "antagonist",
+                     "description": "silver-haired man in a charcoal suit, gold watch, predatory smile",
+                     "voice_style": "smooth and menacing"},
+                ],
+                "episodes": [
+                    {"title": "The Return",
+                     "synopsis": "Lin Wan walks back into the gala that exiled her.",
+                     "brief": "Lin Wan returns to the Gu family gala three years after being framed; she reveals she survived.",
+                     "cliffhanger": "She drops a photo on Gu's table — proof he thought was destroyed."},
+                    {"title": "The Proof",
+                     "synopsis": "Gu scrambles to bury the evidence as the board watches.",
+                     "brief": "Lin Wan confronts Chairman Gu with the copied evidence before the board.",
+                     "cliffhanger": "Gu smiles: 'You think you're the only one with copies?'"},
+                    {"title": "The Match",
+                     "synopsis": "Both sides play their last card before the vote.",
+                     "brief": "Lin Wan makes her final move to expose Gu before the vote, risking everything.",
+                     "cliffhanger": "The lights cut out — and a single match flares in the dark."},
+                ],
+            })
         if "narration_lines" in p or "episode beats" in p or "character_name" in p:
             return json.dumps({
                 "genre": "revenge drama",

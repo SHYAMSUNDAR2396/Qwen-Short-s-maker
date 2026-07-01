@@ -1,15 +1,17 @@
-"""CosyVoice / Qwen3-TTS voiceover client. Billed per input character.
+"""CosyVoice voiceover client. Billed per input character.
 
-A dedicated TTS track (vs Wan native audio) gives more alignment control and
-supports the keyframe-anchored silent-video path (silent video is cheaper).
+CosyVoice is a WebSocket-only service on DashScope (no synchronous HTTP REST —
+an HTTP POST returns "url error"). We use the official `dashscope` SDK, whose
+`tts_v2.SpeechSynthesizer.call(text)` manages the WebSocket and returns the full
+audio as bytes synchronously.
+
+Note: cosyvoice-v3 has its own voice roster; v2 names like "longxiaochun" are
+rejected with engine error 418. Use v3 voices such as "longanyang".
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Optional
-
-import httpx
 
 from .. import config
 from ..budget import BudgetLedger
@@ -28,7 +30,7 @@ class TTSClient:
         shot_index: int,
         seconds: int = 5,
         model: str = config.TTS_MODEL,
-        voice: str = "longxiaochun",   # CosyVoice default voice
+        voice: str = config.TTS_VOICE,
     ) -> str:
         """Synthesise text to speech. Returns local/OSS path to the audio file."""
         path = self.out_dir / "audio" / f"shot_{shot_index:02d}.wav"
@@ -41,33 +43,25 @@ class TTSClient:
         return str(path)
 
     def _real_speak(self, text: str, path: Path, model: str, voice: str) -> None:
-        """CosyVoice streaming synthesis via DashScope REST API."""
-        api_key = config.DASHSCOPE_API_KEY
-        base = config.DASHSCOPE_REST_BASE
+        """CosyVoice synthesis via the dashscope SDK (WebSocket under the hood)."""
+        import dashscope
+        from dashscope.audio.tts_v2 import AudioFormat, SpeechSynthesizer
 
-        body = {
-            "model": model,
-            "input": {"text": text},
-            "parameters": {
-                "voice": voice,
-                "format": "wav",
-                "sample_rate": 24000,
-            },
-        }
-        resp = httpx.post(
-            f"{base}/services/aigc/text2audio/tts/call",
-            json=body,
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            timeout=60,
+        dashscope.api_key = config.DASHSCOPE_API_KEY
+        dashscope.base_websocket_api_url = config.DASHSCOPE_WS_URL
+
+        synth = SpeechSynthesizer(
+            model=model,
+            voice=voice,
+            format=AudioFormat.WAV_24000HZ_MONO_16BIT,
         )
-        resp.raise_for_status()
-        data = resp.json()
-        audio_url = data["output"]["audio"]["url"]
+        audio = synth.call(text)
+        if not audio:
+            raise RuntimeError(
+                f"CosyVoice returned no audio for voice={voice!r} model={model!r} "
+                f"(request_id={synth.get_last_request_id()}). "
+                "Check the voice is valid for this model version."
+            )
 
         path.parent.mkdir(parents=True, exist_ok=True)
-        audio_resp = httpx.get(audio_url, timeout=60)
-        audio_resp.raise_for_status()
-        path.write_bytes(audio_resp.content)
+        path.write_bytes(audio)

@@ -74,9 +74,32 @@ VIDEO_MODELS = {
     Tier.DRAFT: "wan2.2-i2v-flash",  # 480p draft workhorse
     Tier.FINAL: "wan2.6-i2v",        # 1080p final, with audio
 }
+# Async Wan GPU jobs intermittently fail server-side ("Internal server error");
+# a retry usually succeeds. Pay-for-success means failed tasks are not charged,
+# so retrying is free. Content-moderation blocks are NOT retried (see wan.py).
+WAN_MAX_RETRIES = int(os.getenv("WAN_MAX_RETRIES", "3"))
+WAN_RETRY_BACKOFF_S = float(os.getenv("WAN_RETRY_BACKOFF_S", "10"))
+
+# --- Music / SFX ----------------------------------------------------------
+# Background music is mixed under the voiceover in the Editor. Drop royalty-free
+# tracks named by genre into MUSIC_DIR (e.g. assets/music/revenge.mp3); if none
+# match, a soft synthesized bed is generated so the feature always works.
+ADD_MUSIC = os.getenv("SHOWRUNNER_MUSIC", "1") != "0"
+MUSIC_DIR = os.getenv("MUSIC_DIR", "assets/music")
+MUSIC_VOLUME = float(os.getenv("MUSIC_VOLUME", "0.16"))
 
 # --- TTS ------------------------------------------------------------------
 TTS_MODEL = "cosyvoice-v3-flash"
+# cosyvoice-v3 uses its own voice roster (NOT the v2 "*_v2" names). "longanyang"
+# is a valid v3 voice; v2 names like "longxiaochun" are rejected with error 418.
+TTS_VOICE = "longanyang"
+# CosyVoice is WebSocket-only (no HTTP REST); the dashscope SDK handles the WS.
+# Derive the SDK's websocket endpoint from the REST region.
+DASHSCOPE_WS_URL = (
+    "wss://dashscope-intl.aliyuncs.com/api-ws/v1/inference"
+    if "dashscope-intl" in DASHSCOPE_REST_BASE
+    else "wss://dashscope.aliyuncs.com/api-ws/v1/inference"
+)
 
 # --- Resolution presets (9:16 vertical) ----------------------------------
 SIZE_480P = "720*1280"   # Wan "size" param; 480p-class vertical draft

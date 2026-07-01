@@ -126,16 +126,22 @@ def run(state: ShowState, ledger: BudgetLedger) -> ShowState:
     lines: list[str] = data.get("narration_lines", [])
     lines = (lines + [""] * n)[:n]
 
-    char = Character(
-        name=data.get("character_name", "Protagonist"),
-        description=data.get("character_description", ""),
-        voice_style=data.get("character_voice_style", "calm, determined"),
-        motivation=data.get("character_motivation", ""),
-        goal=data.get("character_goal", ""),
-        flaw=data.get("character_flaw", ""),
-        arc=data.get("character_arc", ""),
-        ref_image=state.character.ref_image if state.character else None,
-    )
+    # Series/library episodes seed a fixed cast: when a character is already set,
+    # keep its identity (name/appearance/ref) constant across every episode and
+    # only write the episode-specific script. Single episodes generate the cast.
+    if state.character is not None:
+        char = state.character
+    else:
+        char = Character(
+            name=data.get("character_name", "Protagonist"),
+            description=data.get("character_description", ""),
+            voice_style=data.get("character_voice_style", "calm, determined"),
+            motivation=data.get("character_motivation", ""),
+            goal=data.get("character_goal", ""),
+            flaw=data.get("character_flaw", ""),
+            arc=data.get("character_arc", ""),
+            ref_image=None,
+        )
 
     state = state.model_copy(update={
         "genre": data.get("genre", state.genre),

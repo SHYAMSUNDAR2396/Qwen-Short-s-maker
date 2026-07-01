@@ -80,35 +80,44 @@ class QwenImageClient:
             f"{base}/services/aigc/text2image/image-synthesis",
             json=body, headers=headers, timeout=30,
         )
-        resp.raise_for_status()
+        _raise_for_status(resp)
         task_id = resp.json()["output"]["task_id"]
         img_url = _poll_image_task(base, task_id, headers)
         _download(img_url, path)
 
     def _real_edit(self, ref_image: str, prompt: str, path: Path, size: str) -> None:
-        """POST to Qwen-Image-Edit (image-to-image with reference for identity)."""
+        """Qwen-Image-Edit — identity-preserving image edit.
+
+        qwen-image-edit is served by the multimodal-generation endpoint with a
+        messages-based body and returns synchronously (no async task/poll).
+        """
         api_key = config.DASHSCOPE_API_KEY
         base = config.DASHSCOPE_REST_BASE
         headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
-            "X-DashScope-Async": "enable",
         }
         body = {
             "model": config.IMAGE_EDIT_MODEL,
             "input": {
-                "image": _to_base64_or_url(ref_image),
-                "prompt": prompt,
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": [
+                            {"image": _to_base64_or_url(ref_image)},
+                            {"text": prompt},
+                        ],
+                    }
+                ]
             },
-            "parameters": {"size": size},
+            "parameters": {"size": size, "n": 1},
         }
         resp = httpx.post(
-            f"{base}/services/aigc/image2image/image-synthesis",
-            json=body, headers=headers, timeout=30,
+            f"{base}/services/aigc/multimodal-generation/generation",
+            json=body, headers=headers, timeout=120,
         )
-        resp.raise_for_status()
-        task_id = resp.json()["output"]["task_id"]
-        img_url = _poll_image_task(base, task_id, headers)
+        _raise_for_status(resp)
+        img_url = _extract_image_url(resp.json())
         _download(img_url, path)
 
 
@@ -118,11 +127,32 @@ def _slug(name: str) -> str:
     return name.lower().replace(" ", "_")
 
 
+def _raise_for_status(resp: httpx.Response) -> None:
+    """Like resp.raise_for_status(), but includes DashScope's error body so a
+    400/4xx surfaces the actual `code`/`message` instead of a bare status."""
+    if resp.is_error:
+        raise RuntimeError(
+            f"DashScope {resp.status_code} for {resp.request.url}: {resp.text}"
+        )
+
+
+def _extract_image_url(data: dict) -> str:
+    """Pull the generated image URL from a multimodal-generation response."""
+    try:
+        content = data["output"]["choices"][0]["message"]["content"]
+    except (KeyError, IndexError) as e:
+        raise RuntimeError(f"Unexpected qwen-image-edit response: {data}") from e
+    for item in content:
+        if isinstance(item, dict) and item.get("image"):
+            return item["image"]
+    raise RuntimeError(f"No image in qwen-image-edit response: {data}")
+
+
 def _poll_image_task(base: str, task_id: str, headers: dict, timeout: int = 120) -> str:
     for _ in range(timeout // 5):
         time.sleep(5)
         r = httpx.get(f"{base}/tasks/{task_id}", headers=headers, timeout=15)
-        r.raise_for_status()
+        _raise_for_status(r)
         data = r.json()["output"]
         status = data.get("task_status", "")
         if status == "SUCCEEDED":
@@ -135,7 +165,7 @@ def _poll_image_task(base: str, task_id: str, headers: dict, timeout: int = 120)
 def _download(url: str, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     r = httpx.get(url, timeout=60)
-    r.raise_for_status()
+    _raise_for_status(r)
     path.write_bytes(r.content)
 
 

@@ -46,6 +46,16 @@ SHOTS = [
 ]
 
 
+def _done(path) -> bool:
+    """True if an asset already exists on disk (non-empty) — reuse it, don't re-pay.
+    Set FRESH=1 to force regeneration of everything."""
+    import os
+    if os.getenv("FRESH") == "1":
+        return False
+    p = Path(path)
+    return p.exists() and p.stat().st_size > 0
+
+
 def main() -> str:
     OUT.mkdir(exist_ok=True)
     ledger = BudgetLedger(cap_usd=10.0)
@@ -53,46 +63,62 @@ def main() -> str:
     wan = WanClient(ledger, out_dir=str(OUT))
     tts = TTSClient(ledger, out_dir=str(OUT))
 
-    print(f"[slice] mode={'MOCK (no spend)' if config.MOCK else 'LIVE'}")
+    mode = "MOCK (no spend)" if config.MOCK else "LIVE"
+    import os
+    resume = "" if os.getenv("FRESH") == "1" else "  [resume: reusing existing files]"
+    print(f"[slice] mode={mode}{resume}")
 
-    # ── 1. Lock character reference ──────────────────────────────────────────
+    # ── 1. Lock character reference (reuse if present) ───────────────────────
     name, desc = CHARACTER
-    ref = img.generate_reference(name, f"{name}: {desc}", idx=0)
-    print(f"[ref  ] {ref}")
+    ref_path = OUT / "refs" / f"lin_wan_00.png"
+    if _done(ref_path):
+        ref = str(ref_path)
+        print(f"[ref  ] reuse {ref}")
+    else:
+        ref = img.generate_reference(name, f"{name}: {desc}", idx=0)
+        print(f"[ref  ] {ref}")
 
-    # ── 2-3. Keyframes + draft clips ─────────────────────────────────────────
-    draft_clips: list[str] = []
-    for s in SHOTS:
-        kf = img.edit_keyframe(ref, f"{name}, {s['action']}, {s['type']} shot",
-                               shot_index=s["i"], size=config.FINAL_SIZE)
-        ledger.guard(0.015 * 5)  # guard before each video call
-        draft = wan.animate(kf, f"{s['action']}, {s['camera']}",
-                            shot_index=s["i"], seconds=5,
-                            model=config.video_model(config.Tier.DRAFT),
-                            size=config.DRAFT_SIZE)
-        draft_clips.append(draft)
-        print(f"[draft] shot {s['i']} → {draft}")
-
-    # ── 4. Final clips at 1080p + R2V ref ────────────────────────────────────
+    # ── 2. Keyframe → final clip → voiceover, per shot (each step resumable) ──
+    # NOTE: the full pipeline also does a 480p draft pass for VL drift-checks;
+    # the slice stitches only finals, so drafts are skipped here to save spend.
     final_clips: list[str] = []
     sub_lines: list[tuple[str, float]] = []
     audio_files: list[tuple[str, float]] = []
     offset = 0.0
 
-    for idx, s in enumerate(SHOTS):
-        kf = OUT / "keyframes" / f"shot_{s['i']:02d}.png"
-        ledger.guard(0.15 * 5)  # guard before each final video call
-        clip = wan.animate(str(kf), f"{s['action']}, {s['camera']}",
-                           shot_index=s["i"], seconds=5,
-                           model=config.video_model(config.Tier.FINAL),
-                           size=config.FINAL_SIZE,
-                           ref_image=ref)
-        audio = tts.speak(s["narration"], shot_index=s["i"], seconds=5)
+    for s in SHOTS:
+        kf_path = OUT / "keyframes" / f"shot_{s['i']:02d}.png"
+        if _done(kf_path):
+            kf = str(kf_path)
+            print(f"[kf   ] reuse shot {s['i']} → {kf}")
+        else:
+            kf = img.edit_keyframe(ref, f"{name}, {s['action']}, {s['type']} shot",
+                                   shot_index=s["i"], size=config.FINAL_SIZE)
+            print(f"[kf   ] shot {s['i']} → {kf}")
+
+        clip_path = OUT / "clips" / f"shot_{s['i']:02d}.mp4"
+        if _done(clip_path):
+            clip = str(clip_path)
+            print(f"[final] reuse shot {s['i']} → {clip}")
+        else:
+            ledger.guard(0.15 * 5)  # guard before each final video call
+            clip = wan.animate(kf, f"{s['action']}, {s['camera']}",
+                               shot_index=s["i"], seconds=5,
+                               model=config.video_model(config.Tier.FINAL),
+                               size=config.FINAL_SIZE,
+                               ref_image=ref)
+            print(f"[final] shot {s['i']} → {clip}")
+
+        audio_path = OUT / "audio" / f"shot_{s['i']:02d}.wav"
+        if _done(audio_path):
+            audio = str(audio_path)
+        else:
+            audio = tts.speak(s["narration"], shot_index=s["i"], seconds=5)
+
         final_clips.append(clip)
         sub_lines.append((s["narration"], 5.0))
         audio_files.append((audio, offset))
         offset += 5.0
-        print(f"[final] shot {s['i']} → {clip}")
 
     # ── 5-6. Stitch ──────────────────────────────────────────────────────────
     srt = subtitles.build_srt(sub_lines, OUT / "episode.srt")

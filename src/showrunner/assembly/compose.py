@@ -40,6 +40,27 @@ def upscale_clip(src: str | Path, dst: str | Path, target: str = "1080x1920") ->
     return str(dst)
 
 
+def extract_frame(clip: str | Path, dst: str | Path, at_seconds: float | None = None) -> str:
+    """Extract a single frame from a video clip to a PNG for VL inspection.
+
+    Defaults to a frame near the end of the clip, where identity drift is worst.
+    A VL model cannot open an .mp4 as an image, so drift checks must run on a
+    frame, not the clip itself."""
+    clip, dst = Path(clip), Path(dst)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if at_seconds is None:
+        # 0.2s before end-of-file — the last rendered frame.
+        seek = ["-sseof", "-0.2"]
+    else:
+        seek = ["-ss", str(at_seconds)]
+    subprocess.run(
+        [_ffmpeg(), "-y", *seek, "-i", str(clip),
+         "-frames:v", "1", "-q:v", "2", str(dst)],
+        check=True, capture_output=True,
+    )
+    return str(dst)
+
+
 def _normalize(src: Path, dst: Path, size: str = "1080x1920") -> None:
     """Re-encode a clip to a common size/fps/codec so concat is seamless."""
     w, h = size.replace("*", "x").split("x")
