@@ -179,7 +179,8 @@ def animate(prompt: str, *, out_path: str, model: str, keyframe: str,
         .step(video_provider(), model=model, prompt=prompt,
               modality=Modality.VIDEO, external_inputs=[_local_asset(keyframe)],
               duration=seconds, aspect_ratio="9:16")
-        .run(sink=_sink(), timeout=600, raise_on_failure=True)
+        .run(sink=_sink(), timeout=600, raise_on_failure=True,
+             max_retries=config.WAN_MAX_RETRIES)
     )
     _write_result_asset(result, out_path)
     result.save(out_path, embed=True)  # embed manifest into the MP4
