@@ -16,7 +16,7 @@ Then, given a brief (e.g. *"a revenge story set in modern Shanghai"*), the pipel
 4. **Scores** the script and keyframes with a 6-dimension critic gate — hook quality, escalation, cliffhanger strength, subtext, narrative, and visual consistency. A weak hook or flat ending forces a rewrite even if other scores pass. Unlimited cheap revisions (~$0.01/round) before any video spend
 5. **Pauses for human review** — shows all keyframes with per-shot VL scores; waits for your approval
 6. **Animates** every keyframe with an image-to-video NIM model: draft pass @480p, then native 1080p final pass (pay-for-success billing — failed jobs aren't charged)
-7. **Synthesises voiceover** — NIM TTS per narration line (local Piper fallback if unavailable), aligned to clips
+7. **Synthesises voiceover** — NIM TTS per narration line, aligned to clips
 8. **Assembles** the final MP4 — ffmpeg stitch, burned/embedded subtitles, audio mix, background music
 
 Every generated asset (image, video, audio) is uploaded to Backblaze B2 and stamped with a provenance manifest (`_genblaze.manifest_ok`) so runs are auditable end to end.
@@ -73,7 +73,7 @@ LangGraph Orchestrator  ←  PostgresSaver checkpoint (resume after crash)
         │  ║    │           Final: NIM image-to-video model @1080p  all 8 clips             ║
         │  ║    │           Genblaze run(max_retries) · pay-for-success · clips → B2        ║
         │  ║    ▼                                                                           ║
-        │  ║  Voiceover     NIM TTS model (Piper fallback) · per narration line → B2        ║
+        │  ║  Voiceover     NIM TTS model · per narration line → B2                ║
         │  ║    ▼                                                                           ║
         │  ║  Editor        ffmpeg: normalize · concat · embed subtitles · mux TTS         ║
         │  ╚══════════════ EXPENSIVE ZONE (video + audio) ═══════════════════════════════╝
@@ -135,7 +135,7 @@ Infrastructure
 │   │   ├── qwen.py                  Chat (draft/final tiers) + vl_check + vl_multi (multi-image), via NIM
 │   │   ├── qwen_image.py            NIM image model (ref gen) + image-edit model (keyframes)
 │   │   ├── wan.py                   NIM image-to-video, via Genblaze `run(max_retries)`
-│   │   ├── tts.py                   NIM TTS client (local Piper fallback)
+│   │   ├── tts.py                   NIM TTS client
 │   │   ├── oss.py                   Backblaze B2 upload/download (S3-compatible, via genblaze-s3)
 │   │   ├── _genblaze.py             Shared Genblaze plumbing: NIM providers, B2 sink, manifest verify
 │   │   └── _mockmedia.py            ffmpeg/Pillow stubs for zero-spend local runs
@@ -616,7 +616,7 @@ Genblaze manifest run plus an import guard that fails the suite if
 | Keyframe / clip VL QA | `nemotron-nano-omni-vision` | free tier on NIM |
 | Character ref + keyframe generation | `qwen-image` (fallback: `flux.1-kontext-dev`) | $0.02/image |
 | Draft + final video (480p / 1080p) | `ltx-2-i2v` | $0.08/s (720p) · $0.12/s (1080p), pay-for-success |
-| Voiceover | `fugatto` (local Piper fallback) | see NIM pricing |
+| Voiceover | `fugatto` | see NIM pricing |
 
 > Model slugs and prices are set in `src/showrunner/config.py::PRICES` and must be
 > confirmed against the live [NVIDIA NIM catalog](https://build.nvidia.com/) —

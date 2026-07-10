@@ -93,7 +93,7 @@ MUSIC_DIR = os.getenv("MUSIC_DIR", "assets/music")
 MUSIC_VOLUME = float(os.getenv("MUSIC_VOLUME", "0.16"))
 
 # --- TTS ------------------------------------------------------------------
-TTS_MODEL = "fugatto"   # falls back to local Piper in tts.py if unavailable
+TTS_MODEL = "fugatto"   # NVIDIA NIM TTS (Piper fallback deferred — not yet implemented)
 TTS_VOICE = "longanyang"
 
 # --- Resolution presets (9:16 vertical) ----------------------------------
