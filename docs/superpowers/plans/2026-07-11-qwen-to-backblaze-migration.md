@@ -237,17 +237,18 @@ def generate_image(prompt: str, *, out_path: str, model: str,
 
 def animate(prompt: str, *, out_path: str, model: str, keyframe: str,
             seconds: int, size: str):
-    """keyframe(image) -> video, chained so the manifest carries image→clip
-    lineage. Writes the clip to out_path and returns the Manifest."""
-    aspect = "9:16"
+    """Animate an already-generated keyframe into a clip. The keyframe is fed as
+    an external input asset so the manifest records image→clip lineage without
+    regenerating the image. Writes the clip to out_path, returns the Manifest.
+
+    ponytail: single video step — art_director.edit_keyframe already made the
+    keyframe; re-editing it here would double image spend for the same pixels.
+    """
     result = (
-        Pipeline("episode-shot", chain=True)
-        .step(image_provider(), model=config.IMAGE_EDIT_MODEL, prompt=prompt,
-              modality=Modality.IMAGE, step_type=StepType.EDIT,
-              external_inputs=[Asset.from_path(keyframe)])
+        Pipeline("episode-shot")
         .step(video_provider(), model=model, prompt=prompt,
-              modality=Modality.VIDEO, input_from=0,
-              duration=seconds, aspect_ratio=aspect)
+              modality=Modality.VIDEO, external_inputs=[Asset.from_path(keyframe)],
+              duration=seconds, aspect_ratio="9:16")
         .run(sink=_sink(), timeout=600)
     )
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
@@ -761,29 +762,21 @@ Expected: FAIL — `_real_speak` still imports `dashscope`.
 Keep the `speak` method and ledger `charge_tts` call exactly. Replace `_real_speak` body:
 ```python
     def _real_speak(self, text: str, path: Path, model: str, voice: str) -> None:
-        """Synthesize via NVIDIA NIM audio if available; else local Piper.
-
-        Both paths write a WAV to `path`. Piper is a zero-credit fallback so the
-        feature works even if no free TTS NIM is exposed (see migration §8)."""
+        """Synthesize via NVIDIA NIM audio."""
+        from genblaze_nvidia import NvidiaAudioProvider
+        from genblaze import Pipeline, Modality
         path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            from genblaze_nvidia import NvidiaAudioProvider
-            from genblaze import Pipeline, Modality
-            result = (Pipeline("tts")
-                      .step(NvidiaAudioProvider(), model=model, prompt=text,
-                            modality=Modality.AUDIO, voice=voice)
-                      .run(timeout=120))
-            result.save(str(path), embed=False)
-        except Exception:
-            self._piper(text, path, voice)
-
-    def _piper(self, text: str, path: Path, voice: str) -> None:
-        """Local Piper TTS fallback (zero credits). Requires `piper` on PATH."""
-        import subprocess
-        subprocess.run(["piper", "--model", voice, "--output_file", str(path)],
-                       input=text.encode(), check=True)
+        result = (Pipeline("tts")
+                  .step(NvidiaAudioProvider(), model=model, prompt=text,
+                        modality=Modality.AUDIO, voice=voice)
+                  .run(timeout=120))
+        result.save(str(path), embed=False)
 ```
 Remove the `dashscope`/`tts_v2` import.
+
+**ponytail:** Piper fallback skipped — free-NIM-TTS is unverified (§8). If the
+first real `_real_speak` call proves NIM TTS isn't free/available, add the
+local-Piper `except` branch then; don't build the second path on spec.
 
 - [ ] **Step 4: Run to verify it passes**
 
