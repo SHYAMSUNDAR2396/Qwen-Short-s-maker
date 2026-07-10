@@ -1,0 +1,50 @@
+import os
+from pathlib import Path
+import pytest
+from showrunner import config
+from showrunner.clients import _genblaze
+
+
+@pytest.fixture(autouse=True)
+def _mock(monkeypatch):
+    monkeypatch.setattr(config, "MOCK", True)
+
+
+def test_generate_image_mock_writes_file_and_verifiable_manifest(tmp_path):
+    out = tmp_path / "ref.png"
+    m = _genblaze.generate_image("a detective in a trench coat",
+                                 out_path=str(out), model="qwen-image")
+    assert out.exists() and out.stat().st_size > 0
+    assert _genblaze.manifest_ok(m)
+
+
+def test_animate_mock_writes_clip_and_manifest(tmp_path):
+    kf = tmp_path / "kf.png"
+    _genblaze.generate_image("kf", out_path=str(kf), model="qwen-image")
+    out = tmp_path / "clip.mp4"
+    m = _genblaze.animate("push in slowly", out_path=str(out),
+                          model="ltx-2-i2v", keyframe=str(kf), seconds=5,
+                          size=config.SIZE_1080P)
+    assert out.exists() and out.stat().st_size > 0
+    assert _genblaze.manifest_ok(m)
+
+
+def test_chat_mock_returns_text():
+    txt = _genblaze.chat([{"role": "user", "content": "hi"}], model="qwen-2.5-72b")
+    assert isinstance(txt, str) and txt
+
+
+import httpx
+_HAS_B2 = all(os.getenv(k) for k in ("B2_BUCKET", "B2_KEY_ID", "B2_APP_KEY", "NVIDIA_API_KEY"))
+
+
+@pytest.mark.skipif(not _HAS_B2, reason="B2/NVIDIA creds not set")
+def test_real_image_roundtrips_to_b2(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "MOCK", False)
+    out = tmp_path / "real.png"
+    m = _genblaze.generate_image("a red apple on a table",
+                                 out_path=str(out), model=config.IMAGE_MODEL)
+    assert _genblaze.manifest_ok(m)
+    key = _genblaze.succeeded_asset_key(m)  # add helper if needed
+    url = _genblaze.b2_backend().get_durable_url(key)
+    assert httpx.get(url, timeout=30).status_code == 200
