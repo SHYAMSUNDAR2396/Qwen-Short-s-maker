@@ -44,6 +44,7 @@ def test_vl_check_real_calls_nim(monkeypatch, tmp_path):
     def fake_chat(messages, *, model, json_mode=False):
         seen["model"] = model
         seen["messages"] = messages
+        seen["json_mode"] = json_mode
         return '{"match": true, "score": 9.0, "notes": "ok"}'
 
     monkeypatch.setattr("showrunner.clients.qwen._genblaze.chat", fake_chat)
@@ -54,6 +55,7 @@ def test_vl_check_real_calls_nim(monkeypatch, tmp_path):
     content = seen["messages"][0]["content"]
     assert content[0]["type"] == "text"
     assert content[1]["type"] == "image_url"
+    assert seen["json_mode"] is True
 
 
 def test_vl_multi_real_calls_nim(monkeypatch, tmp_path):

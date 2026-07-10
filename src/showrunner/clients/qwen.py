@@ -76,7 +76,7 @@ class QwenClient:
             {"type": "text", "text": question + " Reply as JSON {match, score, notes}."},
             {"type": "image_url", "image_url": {"url": _image_to_url(image_path)}},
         ]
-        raw = _genblaze.chat([{"role": "user", "content": content}], model=model)
+        raw = _genblaze.chat([{"role": "user", "content": content}], model=model, json_mode=True)
         if self.ledger:
             self.ledger.charge_text(model, 300, 80)
         return json.loads(raw) if raw.strip().startswith("{") else {"score": 0, "notes": raw}
