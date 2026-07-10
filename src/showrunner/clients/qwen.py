@@ -13,6 +13,7 @@ from typing import Any, Optional
 
 from .. import config
 from ..budget import BudgetLedger
+from . import _genblaze
 
 
 def _estimate_tokens(text: str) -> int:
@@ -34,13 +35,6 @@ def _image_to_url(path_or_url: str) -> str:
 class QwenClient:
     def __init__(self, ledger: Optional[BudgetLedger] = None):
         self.ledger = ledger
-        self._client = None
-        if not config.MOCK:
-            from openai import OpenAI
-
-            self._client = OpenAI(
-                api_key=config.DASHSCOPE_API_KEY, base_url=config.DASHSCOPE_BASE_URL
-            )
 
     # --- text chat ---------------------------------------------------------
     def chat(
@@ -58,11 +52,7 @@ class QwenClient:
             if system:
                 messages.append({"role": "system", "content": system})
             messages.append({"role": "user", "content": prompt})
-            kwargs: dict[str, Any] = {"model": model, "messages": messages}
-            if json_mode:
-                kwargs["response_format"] = {"type": "json_object"}
-            resp = self._client.chat.completions.create(**kwargs)
-            out = resp.choices[0].message.content or ""
+            out = _genblaze.chat(messages, model=model)
 
         if self.ledger:
             self.ledger.charge_text(
@@ -86,14 +76,10 @@ class QwenClient:
             {"type": "text", "text": question + " Reply as JSON {match, score, notes}."},
             {"type": "image_url", "image_url": {"url": _image_to_url(image_path)}},
         ]
-        resp = self._client.chat.completions.create(
-            model=model,
-            messages=[{"role": "user", "content": content}],
-            response_format={"type": "json_object"},
-        )
+        raw = _genblaze.chat([{"role": "user", "content": content}], model=model)
         if self.ledger:
             self.ledger.charge_text(model, 300, 80)
-        return json.loads(resp.choices[0].message.content or "{}")
+        return json.loads(raw) if raw.strip().startswith("{") else {"score": 0, "notes": raw}
 
     # --- vision-language QA (multiple images — video frame sequence) ------
     def vl_multi(
@@ -127,13 +113,10 @@ class QwenClient:
             content.append({"type": "image_url", "image_url": {"url": _image_to_url(p)}})
         content.append({"type": "text", "text": prompt})
 
-        resp = self._client.chat.completions.create(
-            model=model,
-            messages=[{"role": "user", "content": content}],
-        )
+        out = _genblaze.chat([{"role": "user", "content": content}], model=model)
         if self.ledger:
             self.ledger.charge_text(model, 300 * len(image_paths), 150)
-        return resp.choices[0].message.content or ""
+        return out
 
     # --- deterministic mocks ----------------------------------------------
     @staticmethod
