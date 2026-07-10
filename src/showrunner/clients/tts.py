@@ -1,13 +1,4 @@
-"""CosyVoice voiceover client. Billed per input character.
-
-CosyVoice is a WebSocket-only service on DashScope (no synchronous HTTP REST —
-an HTTP POST returns "url error"). We use the official `dashscope` SDK, whose
-`tts_v2.SpeechSynthesizer.call(text)` manages the WebSocket and returns the full
-audio as bytes synchronously.
-
-Note: cosyvoice-v3 has its own voice roster; v2 names like "longxiaochun" are
-rejected with engine error 418. Use v3 voices such as "longanyang".
-"""
+"""NVIDIA NIM audio voiceover client. Billed per input character."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -43,25 +34,12 @@ class TTSClient:
         return str(path)
 
     def _real_speak(self, text: str, path: Path, model: str, voice: str) -> None:
-        """CosyVoice synthesis via the dashscope SDK (WebSocket under the hood)."""
-        import dashscope
-        from dashscope.audio.tts_v2 import AudioFormat, SpeechSynthesizer
-
-        dashscope.api_key = config.DASHSCOPE_API_KEY
-        dashscope.base_websocket_api_url = config.DASHSCOPE_WS_URL
-
-        synth = SpeechSynthesizer(
-            model=model,
-            voice=voice,
-            format=AudioFormat.WAV_24000HZ_MONO_16BIT,
-        )
-        audio = synth.call(text)
-        if not audio:
-            raise RuntimeError(
-                f"CosyVoice returned no audio for voice={voice!r} model={model!r} "
-                f"(request_id={synth.get_last_request_id()}). "
-                "Check the voice is valid for this model version."
-            )
-
+        """Synthesize via NVIDIA NIM audio."""
+        from genblaze_nvidia import NvidiaAudioProvider
+        from genblaze import Pipeline, Modality
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(audio)
+        result = (Pipeline("tts")
+                  .step(NvidiaAudioProvider(), model=model, prompt=text,
+                        modality=Modality.AUDIO, voice=voice)
+                  .run(timeout=120))
+        result.save(str(path), embed=False)
