@@ -34,6 +34,25 @@ def test_chat_mock_returns_text():
     assert isinstance(txt, str) and txt
 
 
+def test_chat_real_json_mode_sets_response_format(monkeypatch):
+    monkeypatch.setattr(config, "MOCK", False)
+    seen = {}
+
+    class FakeResp:
+        text = '{"ok": true}'
+
+    def fake_nim_chat(model, messages, **kwargs):
+        seen["model"] = model
+        seen["messages"] = messages
+        seen["kwargs"] = kwargs
+        return FakeResp()
+
+    monkeypatch.setattr(_genblaze, "_nim_chat", fake_nim_chat)
+    out = _genblaze.chat([{"role": "user", "content": "x"}], model="m", json_mode=True)
+    assert out == '{"ok": true}'
+    assert seen["kwargs"] == {"response_format": {"type": "json_object"}}
+
+
 import httpx
 _HAS_B2 = all(os.getenv(k) for k in ("B2_BUCKET", "B2_KEY_ID", "B2_APP_KEY", "NVIDIA_API_KEY"))
 

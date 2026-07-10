@@ -186,10 +186,13 @@ def animate(prompt: str, *, out_path: str, model: str, keyframe: str,
     return result.manifest
 
 
-def chat(messages: list[dict], *, model: str) -> str:
+def chat(messages: list[dict], *, model: str, json_mode: bool = False) -> str:
     if config.MOCK:
         return "[mock chat response]"
-    resp = _nim_chat(model, messages)
+    if json_mode:
+        resp = _nim_chat(model, messages, response_format={"type": "json_object"})
+    else:
+        resp = _nim_chat(model, messages)
     return getattr(resp, "text", None) or resp.content or str(resp)
 
 

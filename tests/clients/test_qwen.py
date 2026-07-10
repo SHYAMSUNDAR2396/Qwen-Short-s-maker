@@ -12,7 +12,7 @@ def test_chat_real_calls_nim(monkeypatch):
     monkeypatch.setattr(config, "MOCK", False)
     seen = {}
 
-    def fake_chat(messages, *, model):
+    def fake_chat(messages, *, model, json_mode=False):
         seen["model"] = model
         seen["messages"] = messages
         return "hi there"
@@ -24,11 +24,24 @@ def test_chat_real_calls_nim(monkeypatch):
     assert seen["model"] == "qwen-2.5-72b-instruct"
 
 
+def test_chat_real_forwards_json_mode(monkeypatch):
+    monkeypatch.setattr(config, "MOCK", False)
+    seen = {}
+
+    def fake_chat(messages, *, model, json_mode=False):
+        seen["json_mode"] = json_mode
+        return '{"ok": true}'
+
+    monkeypatch.setattr("showrunner.clients.qwen._genblaze.chat", fake_chat)
+    QwenClient().chat("hello", model="qwen-2.5-72b-instruct", json_mode=True)
+    assert seen["json_mode"] is True
+
+
 def test_vl_check_real_calls_nim(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "MOCK", False)
     seen = {}
 
-    def fake_chat(messages, *, model):
+    def fake_chat(messages, *, model, json_mode=False):
         seen["model"] = model
         seen["messages"] = messages
         return '{"match": true, "score": 9.0, "notes": "ok"}'

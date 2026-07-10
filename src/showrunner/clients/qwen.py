@@ -52,7 +52,7 @@ class QwenClient:
             if system:
                 messages.append({"role": "system", "content": system})
             messages.append({"role": "user", "content": prompt})
-            out = _genblaze.chat(messages, model=model)
+            out = _genblaze.chat(messages, model=model, json_mode=json_mode)
 
         if self.ledger:
             self.ledger.charge_text(
