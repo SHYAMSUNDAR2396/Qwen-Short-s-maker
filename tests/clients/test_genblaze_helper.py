@@ -29,6 +29,14 @@ def test_animate_mock_writes_clip_and_manifest(tmp_path):
     assert _genblaze.manifest_ok(m)
 
 
+def test_synthesize_mock_writes_audio_and_manifest(tmp_path):
+    out = tmp_path / "a.wav"
+    m = _genblaze.synthesize("hello", out_path=str(out), model="fugatto",
+                             voice="longanyang")
+    assert out.exists() and out.stat().st_size > 0
+    assert _genblaze.manifest_ok(m)
+
+
 def test_chat_mock_returns_text():
     txt = _genblaze.chat([{"role": "user", "content": "hi"}], model="qwen-2.5-72b")
     assert isinstance(txt, str) and txt

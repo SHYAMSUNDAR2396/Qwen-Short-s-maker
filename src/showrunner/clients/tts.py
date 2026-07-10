@@ -6,7 +6,7 @@ from typing import Optional
 
 from .. import config
 from ..budget import BudgetLedger
-from . import _mockmedia
+from . import _genblaze, _mockmedia
 
 
 class TTSClient:
@@ -34,12 +34,7 @@ class TTSClient:
         return str(path)
 
     def _real_speak(self, text: str, path: Path, model: str, voice: str) -> None:
-        """Synthesize via NVIDIA NIM audio."""
-        from genblaze_nvidia import NvidiaAudioProvider
-        from genblaze import Pipeline, Modality
-        path.parent.mkdir(parents=True, exist_ok=True)
-        result = (Pipeline("tts")
-                  .step(NvidiaAudioProvider(), model=model, prompt=text,
-                        modality=Modality.AUDIO, voice=voice)
-                  .run(timeout=120))
-        result.save(str(path), embed=False)
+        """Synthesize via NVIDIA NIM audio, routed through the single Genblaze
+        seam (_genblaze.py) so it gets B2 upload + manifest handling like
+        every other client."""
+        _genblaze.synthesize(text, out_path=str(path), model=model, voice=voice)

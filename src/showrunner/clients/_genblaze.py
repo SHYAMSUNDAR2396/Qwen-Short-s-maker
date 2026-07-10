@@ -33,8 +33,8 @@ from urllib.request import url2pathname
 
 from genblaze import Asset, KeyStrategy, Modality, ObjectStorageSink, Pipeline
 from genblaze_core.models.enums import StepType
-from genblaze_core.testing import MockProvider, MockVideoProvider
-from genblaze_nvidia import NvidiaImageProvider, NvidiaVideoProvider
+from genblaze_core.testing import MockAudioProvider, MockProvider, MockVideoProvider
+from genblaze_nvidia import NvidiaAudioProvider, NvidiaImageProvider, NvidiaVideoProvider
 from genblaze_nvidia import chat as _nim_chat
 from genblaze_s3 import S3StorageBackend
 
@@ -52,6 +52,8 @@ _MOCK_PNG_BYTES = (
 # format-specific (ffmpeg) handler can't parse the container, so bogus bytes
 # here don't break the manifest embed step.
 _MOCK_MP4_BYTES = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 512
+# Not a structurally valid WAV — synthesize() tests only check size > 0.
+_MOCK_WAV_BYTES = b"RIFF" + b"\x00" * 4 + b"WAVEfmt " + b"\x00" * 512
 
 
 def b2_backend() -> S3StorageBackend:
@@ -94,6 +96,12 @@ def video_provider():
     if config.MOCK:
         return MockVideoProvider(assets=lambda step: [_write_mock_asset(_MOCK_MP4_BYTES, "video/mp4", ".mp4")])
     return NvidiaVideoProvider()
+
+
+def audio_provider():
+    if config.MOCK:
+        return MockAudioProvider(assets=lambda step: [_write_mock_asset(_MOCK_WAV_BYTES, "audio/wav", ".wav")])
+    return NvidiaAudioProvider()
 
 
 def _sink():
@@ -184,6 +192,19 @@ def animate(prompt: str, *, out_path: str, model: str, keyframe: str,
     )
     _write_result_asset(result, out_path)
     result.save(out_path, embed=True)  # embed manifest into the MP4
+    return result.manifest
+
+
+def synthesize(text: str, *, out_path: str, model: str, voice: str):
+    """1-step TTS generate. Writes the audio to out_path and returns the
+    verifiable Manifest."""
+    result = (
+        Pipeline("tts")
+        .step(audio_provider(), model=model, prompt=text, modality=Modality.AUDIO, voice=voice)
+        .run(sink=_sink(), timeout=120, raise_on_failure=True)
+    )
+    _write_result_asset(result, out_path)
+    result.save(out_path, embed=False)
     return result.manifest
 
 
