@@ -1,23 +1,25 @@
 # AI Showrunner
 
-Autonomous short-drama (*duanju*) generation pipeline built on **Qwen Cloud** — submit a brief, get a finished 9:16 vertical MP4. Developed for the **Qwen Cloud Hackathon Track 2 ("AI Showrunner")**.
+Autonomous short-drama (*duanju*) generation pipeline built on **NVIDIA NIM** (chat, vision, image, video, TTS) and **Backblaze B2** (asset storage) — submit a brief, get a finished 9:16 vertical MP4. Model calls and object storage are routed through the [Genblaze](https://pypi.org/project/genblaze/) provider layer (`src/showrunner/clients/_genblaze.py`), which gives every stage retries, provenance manifests, and durable B2 URLs for free.
 
 ---
 
 ## What it does
 
-Optionally start with **Trend Scout** — pick a genre, get the top 5 *actually trending* ideas from YouTube + Qwen web search. Each idea includes a **visual narrative** extracted by downloading the first 30 seconds of the real trending video and analysing 6 keyframes with Qwen-VL-Max — so the Writer gets a full story arc description, not just a title. Trends are cached daily to preserve YouTube quota.
+Optionally start with **Trend Scout** — pick a genre, get the top 5 *actually trending* ideas from YouTube + web search. Each idea includes a **visual narrative** extracted by downloading the first 30 seconds of the real trending video and analysing 6 keyframes with a NIM vision-language model — so the Writer gets a full story arc description, not just a title. Trends are cached daily to preserve YouTube quota.
 
 Then, given a brief (e.g. *"a revenge story set in modern Shanghai"*), the pipeline applies the **A-to-Z script-writing method**:
 
-1. **Writes** a complete narration script using a 3-act structure, explicit craft rules (hook in shot 0, cliffhanger in final shot, show-don't-tell, visual motif), and a full character bible with motivation / goal / flaw / arc (Qwen-Max)
-2. **Storyboards** a 6–8 shot list with act-aware camera moves — visual motif placed in setup and echoed at the cliffhanger (Qwen-Plus)
-3. **Locks character identity** — 5 candidate reference images, Qwen-VL picks best, Qwen-Image-Edit places the same face into every shot as a keyframe
+1. **Writes** a complete narration script using a 3-act structure, explicit craft rules (hook in shot 0, cliffhanger in final shot, show-don't-tell, visual motif), and a full character bible with motivation / goal / flaw / arc (NIM chat model)
+2. **Storyboards** a 6–8 shot list with act-aware camera moves — visual motif placed in setup and echoed at the cliffhanger (NIM chat model)
+3. **Locks character identity** — 5 candidate reference images, the VL model picks best, an image-edit model places the same face into every shot as a keyframe
 4. **Scores** the script and keyframes with a 6-dimension critic gate — hook quality, escalation, cliffhanger strength, subtext, narrative, and visual consistency. A weak hook or flat ending forces a rewrite even if other scores pass. Unlimited cheap revisions (~$0.01/round) before any video spend
 5. **Pauses for human review** — shows all keyframes with per-shot VL scores; waits for your approval
-6. **Animates** every keyframe with Wan image-to-video: draft pass @480p (~$0.60), then native 1080p final pass with R2V reference conditioning (~$6.00)
-7. **Synthesises voiceover** — CosyVoice TTS per narration line, aligned to clips
-8. **Assembles** the final MP4 — ffmpeg stitch, burned/embedded subtitles, audio mix
+6. **Animates** every keyframe with an image-to-video NIM model: draft pass @480p, then native 1080p final pass (pay-for-success billing — failed jobs aren't charged)
+7. **Synthesises voiceover** — NIM TTS per narration line (local Piper fallback if unavailable), aligned to clips
+8. **Assembles** the final MP4 — ffmpeg stitch, burned/embedded subtitles, audio mix, background music
+
+Every generated asset (image, video, audio) is uploaded to Backblaze B2 and stamped with a provenance manifest (`_genblaze.manifest_ok`) so runs are auditable end to end.
 
 **Target cost per episode: ~$7–8 out of a $10 per-run cap.**
 
@@ -27,10 +29,10 @@ Then, given a brief (e.g. *"a revenge story set in modern Shanghai"*), the pipel
 
 ```
 Trend Scout  (optional)
-  YouTube Data API v3 + Qwen web search  →  top-5 trending ideas per genre
+  YouTube Data API v3 + web search  →  top-5 trending ideas per genre
   yt-dlp downloads first 30s of each video
   ffmpeg extracts 6 keyframes
-  Qwen-VL-Max describes narrative arc across frames  →  visual_narrative
+  NIM VL model describes narrative arc across frames  →  visual_narrative
   Daily JSON cache (24h TTL, burns quota once per day)
         │  user picks idea (or enters own)
         ▼
@@ -43,20 +45,20 @@ FastAPI  (GET /trends  ·  POST /run  ·  GET /run/{id}  ·  GET /run/{id}/keyfr
 LangGraph Orchestrator  ←  PostgresSaver checkpoint (resume after crash)
         │
         │  ╔══════════════ CHEAP ZONE (text + image space, pennies per round) ══════════════╗
-        ├─►║  Writer        qwen-flash draft → qwen3-max revision                          ║
+        ├─►║  Writer        NIM chat draft → revision pass                                  ║
         │  ║    │           3-act structure · hook · cliffhanger · visual motif             ║
         │  ║    │           character motivation / goal / flaw / arc                        ║
         │  ║    │           CRAFT RULES: show-don't-tell · rising stakes · ≤14 words/line  ║
         │  ║    ▼                                                                           ║
-        │  ║  Director      qwen-plus                                                       ║
+        │  ║  Director      NIM chat model                                                  ║
         │  ║    │           Act-aware shot list: wide/medium in setup                       ║
         │  ║    │           Close-ups at Act III peak · motif in shot 0 and final shot      ║
         │  ║    ▼                                                                           ║
-        │  ║  Art-Director  Qwen-Image (×5 refs) → Qwen-VL pick best                       ║
-        │  ║    │           → Qwen-Image-Edit (per-shot keyframe) → Qwen-VL QA each        ║
+        │  ║  Art-Director  NIM image model (×5 refs) → NIM VL model picks best             ║
+        │  ║    │           → image-edit model (per-shot keyframe) → VL QA each             ║
         │  ║    │           Retry any keyframe scoring < 7/10                               ║
         │  ║    ▼                                                                           ║
-        │  ║  Critic Gate   qwen-plus + Qwen-VL  ·  6-dimension scoring:                  ║
+        │  ║  Critic Gate   NIM chat + VL models  ·  6-dimension scoring:                  ║
         │  ║    │             narrative · consistency · hook · escalation                   ║
         │  ║    │             cliffhanger · subtext                                         ║
         │  ║    │           HARD GATE: hook < 8 OR cliffhanger < 8 → fail regardless       ║
@@ -66,24 +68,24 @@ LangGraph Orchestrator  ←  PostgresSaver checkpoint (resume after crash)
         │       │  Human approves keyframes via CLI prompt or POST /run/{id}/approve
         │  ╔════╪══════════════════════════════════════════════════════════════════════════╗
         │  ║    ▼                                                                           ║
-        │  ║  Video-gen     Draft: wan2.2-i2v-flash @480p  all 8 clips  ~$0.60            ║
-        │  ║    │           Qwen-VL drift check on draft clips                              ║
-        │  ║    │           Final: wan2.6-i2v @1080p + R2V ref  all 8 clips  ~$6.00       ║
-        │  ║    │           Async FC create-task → poll · pay-for-success · clips → OSS    ║
+        │  ║  Video-gen     Draft: NIM image-to-video model @480p  all 8 clips             ║
+        │  ║    │           VL drift check on draft clips                                   ║
+        │  ║    │           Final: NIM image-to-video model @1080p  all 8 clips             ║
+        │  ║    │           Genblaze run(max_retries) · pay-for-success · clips → B2        ║
         │  ║    ▼                                                                           ║
-        │  ║  Voiceover     cosyvoice-v3-flash · per narration line → OSS                  ║
+        │  ║  Voiceover     NIM TTS model (Piper fallback) · per narration line → B2        ║
         │  ║    ▼                                                                           ║
         │  ║  Editor        ffmpeg: normalize · concat · embed subtitles · mux TTS         ║
         │  ╚══════════════ EXPENSIVE ZONE (video + audio) ═══════════════════════════════╝
         │
         ▼
-Final MP4 (9:16 · 1080p · 30–40s · burned subtitles) → OSS → delivery
+Final MP4 (9:16 · 1080p · 30–40s · burned subtitles) → Backblaze B2 → delivery
 
-Infrastructure (Alibaba Cloud)
-  State + Checkpoints  →  RDS / Tablestore
-  Job Queue            →  SMQ / EventBridge
-  Assets               →  OSS
-  Observability        →  CloudMonitor / SLS
+Infrastructure
+  Model inference       →  NVIDIA NIM (build.nvidia.com), via genblaze-nvidia
+  Assets                →  Backblaze B2, via genblaze-s3 (S3-compatible API)
+  Provenance            →  genblaze manifests embedded per generated asset
+  State + Checkpoints   →  Postgres (LangGraph PostgresSaver) or in-memory for dev
 ```
 
 ### Key design principles
@@ -91,14 +93,15 @@ Infrastructure (Alibaba Cloud)
 | Principle | How it's implemented |
 |---|---|
 | **A-to-Z script craft** | 3-act structure, hook/cliffhanger discipline, show-don't-tell — baked into Writer prompts, enforced by Critic sub-scores |
-| **Real audience signal** | Trend Scout fetches what's actually trending; Qwen-VL-Max describes the video arc from real frames — not just titles |
-| Identity locked in image space | Qwen-Image-Edit keyframes before any video spend |
+| **Real audience signal** | Trend Scout fetches what's actually trending; a NIM VL model describes the video arc from real frames — not just titles |
+| Identity locked in image space | Image-edit model keyframes before any video spend |
 | Video is ~90% of cost | 6-dimension critic + human gate blocks video until quality passes |
-| All finals at native 1080p | 6–8 clips × $0.15/s = ~$6 flat; no upscaling needed |
-| R2V conditioning on every clip | Same character reference passed to every `wan2.6-i2v` call |
-| Pay-for-success billing | Failed Wan jobs are not charged; ledger increments on success only |
+| All finals at native 1080p | No upscaling needed |
+| Same reference on every clip | Same character keyframe passed to every image-to-video call for consistency |
+| Pay-for-success billing | Failed NIM video jobs are not charged; ledger increments on success only |
 | Hard budget cap | `budget.py` halts before any video call that would exceed $10 |
 | Resumable after crash | LangGraph PostgresSaver checkpointing; resume with same thread ID |
+| Provenance everywhere | Every asset gets a `genblaze` manifest verifiable with `_genblaze.manifest_ok` |
 
 ---
 
@@ -124,16 +127,17 @@ Infrastructure (Alibaba Cloud)
 │   │   ├── director.py              Act-aware shot list with visual motif placement
 │   │   ├── art_director.py          5 refs → VL pick → keyframes → VL QA
 │   │   ├── critic.py                6-dimension scoring gate with hard hook/cliffhanger rules
-│   │   ├── video.py                 Draft @480p + final @1080p + R2V
-│   │   ├── voiceover.py             CosyVoice TTS per line
+│   │   ├── video.py                 Draft @480p + final @1080p
+│   │   ├── voiceover.py             NIM TTS per line
 │   │   └── editor.py                ffmpeg stitch + subtitle + audio mux
 │   │
 │   ├── clients/
-│   │   ├── qwen.py                  Chat (Flash/Plus/Max) + vl_check + vl_multi (multi-image)
-│   │   ├── qwen_image.py            Qwen-Image (ref gen) + Qwen-Image-Edit (keyframes)
-│   │   ├── wan.py                   Wan i2v async create-task → poll
-│   │   ├── tts.py                   CosyVoice REST client
-│   │   ├── oss.py                   Alibaba Cloud OSS upload/download
+│   │   ├── qwen.py                  Chat (draft/final tiers) + vl_check + vl_multi (multi-image), via NIM
+│   │   ├── qwen_image.py            NIM image model (ref gen) + image-edit model (keyframes)
+│   │   ├── wan.py                   NIM image-to-video, via Genblaze `run(max_retries)`
+│   │   ├── tts.py                   NIM TTS client (local Piper fallback)
+│   │   ├── oss.py                   Backblaze B2 upload/download (S3-compatible, via genblaze-s3)
+│   │   ├── _genblaze.py             Shared Genblaze plumbing: NIM providers, B2 sink, manifest verify
 │   │   └── _mockmedia.py            ffmpeg/Pillow stubs for zero-spend local runs
 │   │
 │   ├── assembly/
@@ -175,7 +179,9 @@ Infrastructure (Alibaba Cloud)
 - Python ≥ 3.11
 - ffmpeg (`brew install ffmpeg` on macOS)
 - yt-dlp — installed automatically via `pip install -e` (for Trend Scout video frame analysis, LIVE mode only)
-- A Qwen Cloud / Model Studio API key ([DashScope](https://dashscope-intl.aliyuncs.com/compatible-mode/v1))
+- An [NVIDIA NIM](https://build.nvidia.com/) API key (chat, VL, image, video, TTS models) for LIVE mode
+- A [Backblaze B2](https://www.backblaze.com/cloud-storage) bucket + application key for LIVE mode asset storage
+- None of the above are required for mock mode (`SHOWRUNNER_MOCK=1`, the default) — the pipeline runs fully offline with zero spend
 
 ### 1. Clone and install
 
@@ -210,7 +216,7 @@ cp .env.example .env
 Edit `.env`:
 
 ```dotenv
-DASHSCOPE_API_KEY=sk-your-key-here
+NVIDIA_API_KEY=nvapi-your-key-here
 SHOWRUNNER_MOCK=1          # set to 0 for live API calls
 EPISODE_BUDGET_USD=10      # hard cap per run in USD
 ```
@@ -224,18 +230,29 @@ VIDEO_ANALYSIS_FRAMES=6    # frames to extract per trending video
 VIDEO_ANALYSIS_DURATION_S=30  # seconds to download from start of video
 ```
 
-For cloud asset storage via OSS:
+For cloud asset storage via Backblaze B2 (LIVE mode):
 
 ```dotenv
-OSS_ENDPOINT=oss-ap-southeast-1.aliyuncs.com
-OSS_BUCKET=your-bucket-name
-OSS_ACCESS_KEY_ID=your-access-key-id
-OSS_ACCESS_KEY_SECRET=your-access-key-secret
+B2_BUCKET=your-bucket-name
+B2_REGION=us-west-004
+B2_KEY_ID=your-key-id
+B2_APP_KEY=your-application-key
 ```
 
 ---
 
 ## Running the pipeline
+
+There are **four ways to run this project**, from a 15-second smoke test to a full multi-episode web Studio. All are mock-runnable with zero spend (`SHOWRUNNER_MOCK=1`, the default).
+
+| # | Pipeline | Command | Produces | Use it to… |
+|---|---|---|---|---|
+| A | Dev slice | `python scripts/dev_slice.py` | `out/episode.mp4` (3 shots, ~15s) | Sanity-check the whole stack (image → video → TTS → ffmpeg) in seconds |
+| B | Full episode (CLI) | `python -m showrunner.cli` | `out/<dir>/episode.mp4` (8 shots, 30–40s) | Generate one polished episode from a brief or Trend Scout pick, with human keyframe review |
+| C | Full episode (API) | `uvicorn showrunner.api.app:app` + `curl` | Same as B, via HTTP | Drive the pipeline from scripts/other services |
+| D | Drama Studio (web UI) | `uvicorn showrunner.api.app:app` → open browser | Multi-episode series, constant cast, music-scored MP4s | Plan a novel/idea into a series and produce episodes visually |
+
+Each is detailed below.
 
 ### Option A — Smoke test (3-shot slice, fastest)
 
@@ -467,6 +484,40 @@ Series state persists as flat JSON at `out/series/{id}/series.json` — no
 database required for the demo. See `docs/STITCH_UI_REQUIREMENTS.md` for the
 full UI/UX spec (design system + per-screen prompts) if regenerating the UI.
 
+**Driving the series pipeline from the command line** (no browser needed —
+useful for scripting or CI):
+
+```bash
+# 1. Plan a series (cast + N episode briefs + cliffhangers)
+SID=$(curl -s -X POST http://localhost:8000/api/series \
+  -H "Content-Type: application/json" \
+  -d '{"source": "A disowned heir returns to reclaim the family empire that erased her.", "source_kind": "idea", "n_episodes": 3}' \
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")
+
+# 2. Get the first episode's id
+EID=$(curl -s http://localhost:8000/api/series/$SID \
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['episodes'][0]['id'])")
+
+# 3. Generate the storyboard (script + 8 keyframes, no video spend yet)
+curl -s -X POST http://localhost:8000/api/series/$SID/episodes/$EID/generate
+
+# 4. Poll until keyframes are ready
+watch -n2 "curl -s http://localhost:8000/api/series/$SID | python3 -c \
+  \"import sys,json; e=json.load(sys.stdin)['episodes'][0]; print(e['status'])\""
+
+# 5. Approve → generates video, voiceover, and stitches the final MP4
+curl -s -X POST http://localhost:8000/api/series/$SID/episodes/$EID/approve \
+  -H "Content-Type: application/json" -d '{"approved": true}'
+
+# 6. Poll again until status is "done", then download
+curl -s http://localhost:8000/api/series/$SID \
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['episodes'][0]['final_video'])"
+```
+
+The protagonist's locked reference image (set after episode 1's Art-Director
+run) is automatically reused for every subsequent episode in the series — no
+extra steps needed for character consistency.
+
 ---
 
 ## Trend Scout — how it works
@@ -477,15 +528,15 @@ full UI/UX spec (design system + per-screen prompts) if regenerating the UI.
 - Broad genres (Comedy, Music, Historical): `/videos?chart=mostPopular&videoCategoryId=...`
 - Niche genres (Revenge Thriller, CEO Romance, AI Shorts): `/search?order=viewCount&q=...` with keyword filters
 
-**Qwen web search** — AI-shorts-specific topics YouTube taxonomy misses:
-- `qwen-plus` with `enable_search=True`; searches "trending AI shorts {genre}" in real time
+**Web search** — AI-shorts-specific topics YouTube taxonomy misses:
+- NIM chat model with search enabled; searches "trending AI shorts {genre}" in real time
 
 ### Video frame analysis (LIVE mode)
 
 For each YouTube result, the system:
 1. Downloads the first 30 seconds at the lowest available resolution (yt-dlp)
 2. Extracts 6 evenly-spaced frames (ffmpeg at 1 frame / 5 seconds)
-3. Passes all 6 frames as a sequence to `qwen-vl-max` (`vl_multi()`)
+3. Passes all 6 frames as a sequence to the NIM VL model (`vl_multi()`)
 4. Asks for: main character appearance, emotional arc, central conflict, turning point, cliffhanger status
 
 The result is stored as `visual_narrative` on each `TrendingIdea` and included in the brief sent to the Writer. **Cost: ~$0.06/video × 5 videos = ~$0.30/genre**, covered by the daily cache.
@@ -525,14 +576,14 @@ The Writer produces a full character model — not just appearance:
 | `goal` | Specific objective in this episode |
 | `flaw` | Wound or weakness that creates the central conflict |
 | `arc` | Start-state → end-state (even if unresolved at the cliffhanger) |
-| `voice_style` | TTS voice guidance for CosyVoice |
+| `voice_style` | TTS voice guidance for the NIM TTS model |
 
 ### Critic scoring (6 dimensions)
 
 | Dimension | What it measures | Hard gate? |
 |---|---|---|
 | `narrative_score` | Overall story quality and emotional impact | No |
-| `consistency_score` | Qwen-VL identity match across keyframes | No |
+| `consistency_score` | NIM VL model identity match across keyframes | No |
 | `hook_score` | Does shot 0 grab in under 3 seconds? | **Yes** — fail if < 8 |
 | `escalation_score` | Do stakes rise across confrontation shots? | No |
 | `cliffhanger_score` | Is the final shot genuinely unresolved? | **Yes** — fail if < 8 |
@@ -548,70 +599,28 @@ A revision note from the Critic names the specific failing dimension so the Writ
 SHOWRUNNER_MOCK=1 pytest tests/ -v
 ```
 
-All 40 tests pass:
-
-```
-tests/test_budget_guard.py::test_guard_allows_within_cap                         PASSED
-tests/test_budget_guard.py::test_guard_raises_when_over_cap                      PASSED
-tests/test_budget_guard.py::test_video_node_halts_on_budget                      PASSED
-tests/test_budget_guard.py::test_summary_format                                  PASSED
-tests/test_critic_gate.py::test_critic_pass_allows_proceed                       PASSED
-tests/test_critic_gate.py::test_critic_fail_triggers_retry                       PASSED
-tests/test_critic_gate.py::test_critic_fail_hits_max_revisions                   PASSED
-tests/test_critic_gate.py::test_critic_node_runs_and_scores                      PASSED
-tests/test_slice.py::test_pipeline_pauses_at_human_gate                          PASSED
-tests/test_slice.py::test_pipeline_auto_approve_produces_mp4                     PASSED
-tests/test_slice.py::test_writer_agent                                            PASSED
-tests/test_slice.py::test_director_agent                                          PASSED
-tests/test_trend_scout.py::test_list_genres_returns_dict                          PASSED
-tests/test_trend_scout.py::test_fetch_returns_five_ideas_in_mock                 PASSED
-tests/test_trend_scout.py::test_fetch_ai_shorts_convenience                      PASSED
-tests/test_trend_scout.py::test_trending_idea_as_brief                           PASSED
-tests/test_trend_scout.py::test_trending_idea_display                            PASSED
-tests/test_trend_scout.py::test_cache_saves_and_loads                            PASSED
-tests/test_trend_scout.py::test_require_keys_passes_in_mock                      PASSED
-tests/test_trend_scout.py::test_require_keys_fails_live_without_keys             PASSED
-tests/test_trend_scout.py::test_require_keys_passes_live_with_youtube_key        PASSED
-tests/test_trend_scout.py::test_as_brief_includes_visual_narrative               PASSED
-tests/test_trend_scout.py::test_as_brief_falls_back_to_description_without_visual_narrative PASSED
-tests/test_trend_scout.py::test_mock_ideas_have_visual_narrative                 PASSED
-tests/test_trend_scout.py::test_cache_expires                                    PASSED
-tests/test_writer_craft.py::test_writer_emits_craft_fields                       PASSED
-tests/test_writer_craft.py::test_writer_emits_character_arc_fields               PASSED
-tests/test_writer_craft.py::test_writer_narration_exactly_max_clips              PASSED
-tests/test_writer_craft.py::test_critic_emits_all_sub_scores                     PASSED
-tests/test_writer_craft.py::test_critic_gate_fails_on_weak_hook                  PASSED
-tests/test_wan_retry.py::test_internal_server_error_is_retryable                 PASSED
-tests/test_wan_retry.py::test_timeout_and_throttle_are_retryable                 PASSED
-tests/test_wan_retry.py::test_content_moderation_is_not_retryable                PASSED
-tests/test_wan_retry.py::test_invalid_parameter_is_not_retryable                 PASSED
-tests/test_wan_retry.py::test_permanent_hint_wins_over_retryable_hint            PASSED
-tests/test_wan_retry.py::test_unknown_message_is_not_retryable                  PASSED
-tests/test_series.py::test_plan_series_returns_cast_and_episodes                PASSED
-tests/test_series.py::test_series_store_round_trips                             PASSED
-tests/test_series.py::test_series_character_constant_across_episodes            PASSED
-tests/test_series.py::test_music_mix_falls_back_to_synth_bed                    PASSED
-```
+Covers budget guard, critic gate, the mock end-to-end slice, Trend Scout,
+writer craft rules, video retry classification, series planning, and
+(`tests/test_end_to_end_mock.py`) a full mock keyframe → clip → verified
+Genblaze manifest run plus an import guard that fails the suite if
+`dashscope`/`oss2` ever creep back into the hot-path clients.
 
 ---
 
 ## Models used
 
-| Stage | Model | Cost (Singapore/Intl endpoint) |
+| Stage | NIM model | Cost |
 |---|---|---|
-| Script drafts | `qwen-flash` | $0.05 in / $0.40 out per 1M tokens |
-| Shot list + critique | `qwen-plus` | $0.40 in / $1.20 out per 1M tokens |
-| Final writing pass | `qwen3-max` | $1.20 in / $6.00 out per 1M tokens |
-| Keyframe VL QA (single image) | `qwen-vl-plus` | ~$0.01 per check |
-| Video frame analysis (multi-image) | `qwen-vl-max` | ~$0.01 per image |
-| Character ref generation | `qwen-image` | $0.035/image |
-| Per-shot keyframes | `qwen-image-edit` | $0.050/image |
-| Draft video @480p | `wan2.2-i2v-flash` | $0.015/second |
-| Final video @1080p | `wan2.6-i2v` | $0.150/second |
-| Voiceover | `cosyvoice-v3-flash` | $0.13/10K characters |
+| Script drafts + shot list + critique | `qwen-2.5-72b-instruct` | free tier on NIM |
+| Hardest reasoning pass (reserved) | `llama-3.1-405b-instruct` | free tier on NIM |
+| Keyframe / clip VL QA | `nemotron-nano-omni-vision` | free tier on NIM |
+| Character ref + keyframe generation | `qwen-image` (fallback: `flux.1-kontext-dev`) | $0.02/image |
+| Draft + final video (480p / 1080p) | `ltx-2-i2v` | $0.08/s (720p) · $0.12/s (1080p), pay-for-success |
+| Voiceover | `fugatto` (local Piper fallback) | see NIM pricing |
 
-> Pricing figures are Singapore/International endpoint rates as of mid-2026.
-> Confirm live rates in the [Model Studio console](https://dashscope-intl.aliyuncs.com) before budgeting.
+> Model slugs and prices are set in `src/showrunner/config.py::PRICES` and must be
+> confirmed against the live [NVIDIA NIM catalog](https://build.nvidia.com/) —
+> exact model availability changes over time.
 
 ---
 
@@ -619,22 +628,23 @@ tests/test_series.py::test_music_mix_falls_back_to_synth_bed                    
 
 | Step | What runs | Projected cost |
 |---|---|---|
-| Trend Scout frames (cached daily) | yt-dlp + VL-Max × 5 videos × 6 frames | ~$0.30 |
-| Script (all revision rounds) | qwen-flash drafts + qwen3-max final | ~$0.30 |
-| Character refs (5 candidates) | Qwen-Image × 5 | ~$0.18 |
-| VL ref selection | Qwen-VL × 5 | ~$0.05 |
-| Keyframes (8 shots) | Qwen-Image-Edit × 8 | ~$0.40 |
-| VL keyframe QA | Qwen-VL × 8 | ~$0.08 |
-| Critic scoring (per round) | qwen-plus + VL | ~$0.02 |
-| Draft clips (480p) | wan2.2-i2v-flash × 8 × 5s | ~$0.60 |
-| VL draft clip review | Qwen-VL × 8 | ~$0.08 |
-| Final clips (1080p + R2V) | wan2.6-i2v × 8 × 5s | ~$6.00 |
-| Voiceover (8 lines) | cosyvoice-v3-flash | ~$0.02 |
+| Trend Scout frames (cached daily) | yt-dlp + NIM VL model × 5 videos × 6 frames | ~$0.30 |
+| Script (all revision rounds) | NIM chat drafts + final pass | free tier |
+| Character refs (5 candidates) | NIM image model × 5 | ~$0.10 |
+| VL ref selection | NIM VL model × 5 | free tier |
+| Keyframes (8 shots) | NIM image-edit model × 8 | ~$0.16 |
+| VL keyframe QA | NIM VL model × 8 | free tier |
+| Critic scoring (per round) | NIM chat + VL models | free tier |
+| Draft clips (480p) | `ltx-2-i2v` × 8 × 5s | ~$3.20 |
+| VL draft clip review | NIM VL model × 8 | free tier |
+| Final clips (1080p) | `ltx-2-i2v` × 8 × 5s | ~$4.80 |
+| Voiceover (8 lines) | NIM TTS model | small |
 | Assembly | ffmpeg (local) | $0.00 |
-| **TOTAL** | | **~$8** |
+| **TOTAL** | | **~$8, under the $10 cap** |
 
-With the $40 Qwen Cloud coupon + 90-day trial: **4–5 full episodes** (3 rehearsal runs + 1 polished final demo).
 Trend Scout frame analysis is cached daily so it's only paid once per genre, not per run.
+Actual cost depends on live NIM pricing at call time — confirm against `PRICES` in
+`src/showrunner/config.py` and the [NIM catalog](https://build.nvidia.com/) before budgeting.
 
 ---
 
@@ -642,9 +652,11 @@ Trend Scout frame analysis is cached daily so it's only paid once per genre, not
 
 | Variable | Default | Description |
 |---|---|---|
-| `DASHSCOPE_API_KEY` | — | Your Model Studio API key |
-| `DASHSCOPE_BASE_URL` | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | OpenAI-compatible chat endpoint |
-| `DASHSCOPE_REST_BASE` | `https://dashscope-intl.aliyuncs.com/api/v1` | Native REST base (Wan async, image gen) |
+| `NVIDIA_API_KEY` | — | NVIDIA NIM API key (chat, VL, image, video, TTS) |
+| `B2_BUCKET` | — | Backblaze B2 bucket name for assets |
+| `B2_REGION` | `us-west-004` | Backblaze B2 region |
+| `B2_KEY_ID` | — | Backblaze B2 application key ID |
+| `B2_APP_KEY` | — | Backblaze B2 application key |
 | `SHOWRUNNER_MOCK` | `1` | `1` = mock mode (no spend), `0` = live |
 | `EPISODE_BUDGET_USD` | `10` | Hard cap per run in USD |
 | `MAX_CLIPS` | `8` | Number of shots per episode (6–8) |
@@ -654,9 +666,50 @@ Trend Scout frame analysis is cached daily so it's only paid once per genre, not
 | `TREND_CACHE_TTL_HOURS` | `24` | How long to cache trend results before re-fetching |
 | `VIDEO_ANALYSIS_FRAMES` | `6` | Frames to extract per trending video for VL analysis |
 | `VIDEO_ANALYSIS_DURATION_S` | `30` | Seconds to download from the start of each trending video |
-| `OSS_ENDPOINT` | — | Alibaba Cloud OSS endpoint |
-| `OSS_BUCKET` | — | OSS bucket name for assets |
+| `WAN_MAX_RETRIES` | `3` | Video job retry attempts on transient server errors |
+| `WAN_RETRY_BACKOFF_S` | `10` | Backoff seconds between video job retries |
 | `DATABASE_URL` | — | PostgreSQL DSN for LangGraph checkpointing |
+
+`DASHSCOPE_API_KEY` / `DASHSCOPE_BASE_URL` / `DASHSCOPE_REST_BASE` still exist as
+optional env vars — they are only read by `agents/trend_scout.py`'s web-search
+fallback and are unrelated to the NIM/B2 generation pipeline.
+
+---
+
+## Troubleshooting
+
+### Code changes don't seem to take effect (any pipeline)
+
+`pip install -e` occasionally installs a **static copy** of the package into
+`.venv/lib/.../site-packages/showrunner/` instead of an editable link to
+`src/showrunner/` — every pipeline above then silently runs stale code with
+no error. Check which one is active:
+
+```bash
+python -c "import showrunner; print(showrunner.__file__)"
+# Should print .../src/showrunner/__init__.py — if it prints a path under
+# .venv/lib/.../site-packages/showrunner instead, the install is stale.
+```
+
+Fix by forcing a true editable reinstall:
+
+```bash
+pip uninstall showrunner -y
+pip install -e ".[api,dev]"
+python -c "import showrunner; print(showrunner.__file__)"   # confirm src/ path
+```
+
+### `ModuleNotFoundError: No module named 'showrunner'`
+
+You're running the system `python`/`python3` instead of the venv's. Either
+`source .venv/bin/activate` first, or call `.venv/bin/python -m showrunner.cli`
+explicitly.
+
+### `python -m showrunner.cli` exits instantly with no output
+
+Confirms `cli.py` has `if __name__ == "__main__": main()` at the bottom
+(present in this repo) — without it, `-m` loads the module but never calls
+`main()`.
 
 ---
 
@@ -676,14 +729,13 @@ In development, `MemorySaver` is used (in-process only). Switch to `PostgresSave
 
 ---
 
-## Submission checklist (Hackathon)
+## Submission checklist
 
 - [x] Public repo with MIT `LICENSE` visible in About section
 - [ ] Architecture diagram (`infra/diagram.md`)
-- [ ] Recorded proof backend runs on Alibaba Cloud (FC + OSS + DB + queue)
+- [ ] Recorded proof of a live run against NVIDIA NIM + Backblaze B2
 - [ ] ~3-minute demo video
 - [ ] README + text description (this file)
-- [ ] Track identification
 
 ---
 

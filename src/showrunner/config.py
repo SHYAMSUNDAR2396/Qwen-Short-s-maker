@@ -94,16 +94,7 @@ MUSIC_VOLUME = float(os.getenv("MUSIC_VOLUME", "0.16"))
 
 # --- TTS ------------------------------------------------------------------
 TTS_MODEL = "fugatto"   # falls back to local Piper in tts.py if unavailable
-# cosyvoice-v3 uses its own voice roster (NOT the v2 "*_v2" names). "longanyang"
-# is a valid v3 voice; v2 names like "longxiaochun" are rejected with error 418.
 TTS_VOICE = "longanyang"
-# CosyVoice is WebSocket-only (no HTTP REST); the dashscope SDK handles the WS.
-# Derive the SDK's websocket endpoint from the REST region.
-DASHSCOPE_WS_URL = (
-    "wss://dashscope-intl.aliyuncs.com/api-ws/v1/inference"
-    if "dashscope-intl" in DASHSCOPE_REST_BASE
-    else "wss://dashscope.aliyuncs.com/api-ws/v1/inference"
-)
 
 # --- Resolution presets (9:16 vertical) ----------------------------------
 SIZE_480P = "720*1280"   # Wan "size" param; 480p-class vertical draft
