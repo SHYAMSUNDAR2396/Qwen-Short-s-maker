@@ -78,9 +78,9 @@ VIDEO_MODELS = {
     Tier.DRAFT: "ltx-2-i2v",  # draft workhorse
     Tier.FINAL: "ltx-2-i2v",        # final
 }
-# Async Wan GPU jobs intermittently fail server-side ("Internal server error");
-# a retry usually succeeds. Pay-for-success means failed tasks are not charged,
-# so retrying is free. Content-moderation blocks are NOT retried (see wan.py).
+# Video GPU jobs intermittently fail server-side; a retry usually succeeds.
+# Content-moderation blocks are NOT retried. Retry now lives in the Genblaze
+# provider layer (run(max_retries=...)); these knobs are kept for reference.
 WAN_MAX_RETRIES = int(os.getenv("WAN_MAX_RETRIES", "3"))
 WAN_RETRY_BACKOFF_S = float(os.getenv("WAN_RETRY_BACKOFF_S", "10"))
 
@@ -122,11 +122,9 @@ PRICES = {
 }
 
 
-# All clips use the same resolution split:
-#   DRAFT pass  → 480p  (wan2.2-i2v-flash, ~$0.60 for 8×5s) — iterate freely
-#   FINAL pass  → 1080p (wan2.6-i2v + R2V,  ~$6.00 for 8×5s) — once, after human approval
-# No per-shot bulk/hero distinction: the 6-8 clip count makes full-1080p finals
-# affordable ($6 flat), so all finals are native 1080p.
+# Resolution split: DRAFT pass iterates at 480p-class, FINAL renders at 1080p.
+# Both tiers use ltx-2-i2v on NIM (see VIDEO_MODELS); the tier now selects
+# resolution/quality, not a separate model.
 DRAFT_SIZE = SIZE_480P
 FINAL_SIZE = SIZE_1080P
 
