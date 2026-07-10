@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Series Overview - Neon Shadows</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "secondary": "#d0bcff",
+                        "on-primary-container": "#644000",
+                        "outline": "#9e8e7c",
+                        "error-container": "#93000a",
+                        "primary-container": "#f0a93b",
+                        "on-secondary-container": "#c4abff",
+                        "on-secondary-fixed": "#23005c",
+                        "surface-bright": "#37393b",
+                        "outline-variant": "#514535",
+                        "surface-container-highest": "#333537",
+                        "inverse-on-surface": "#2f3132",
+                        "on-primary": "#452b00",
+                        "on-primary-fixed-variant": "#633f00",
+                        "tertiary-fixed": "#ffdad8",
+                        "on-background": "#e2e2e4",
+                        "inverse-primary": "#825500",
+                        "on-tertiary-fixed-variant": "#92011a",
+                        "on-primary-fixed": "#291800",
+                        "background": "#111415",
+                        "tertiary-fixed-dim": "#ffb3b0",
+                        "secondary-container": "#571bc1",
+                        "surface-container": "#1e2021",
+                        "surface-container-lowest": "#0c0e10",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "surface": "#111415",
+                        "surface-container-high": "#282a2c",
+                        "on-tertiary-container": "#94041b",
+                        "on-error-container": "#ffdad6",
+                        "tertiary": "#ffc4c2",
+                        "on-surface": "#e2e2e4",
+                        "surface-variant": "#333537",
+                        "surface-tint": "#ffb952",
+                        "surface-dim": "#111415",
+                        "on-tertiary-fixed": "#410006",
+                        "on-tertiary": "#68000f",
+                        "inverse-surface": "#e2e2e4",
+                        "primary": "#ffc981",
+                        "tertiary-container": "#ff9c99",
+                        "on-error": "#690005",
+                        "surface-container-low": "#1a1c1d",
+                        "primary-fixed-dim": "#ffb952",
+                        "secondary-fixed": "#e9ddff",
+                        "primary-fixed": "#ffddb4",
+                        "on-secondary": "#3c0091",
+                        "error": "#ffb4ab",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "on-surface-variant": "#d6c4af",
+                        "base-layer": "#0B0B0F",
+                        "surface-layer": "#15151C",
+                        "elevated-layer": "#1C1C25",
+                        "crimson-spend": "#E5484D"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "margin-desktop": "32px",
+                        "rail-width": "64px",
+                        "stack-gap": "8px",
+                        "top-bar-height": "56px",
+                        "margin-mobile": "16px",
+                        "gutter": "16px"
+                    },
+                    fontFamily: {
+                        "tabular-nums": ["Inter"],
+                        "title-lg": ["Inter"],
+                        "display-md": ["Playfair Display"],
+                        "label-caps": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Playfair Display"],
+                        "body-sm": ["Inter"],
+                        "display-md-mobile": ["Playfair Display"]
+                    },
+                    fontSize: {
+                        "tabular-nums": ["14px", { lineHeight: "20px", fontWeight: "500" }],
+                        "title-lg": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+                        "display-md": ["32px", { lineHeight: "40px", fontWeight: "600" }],
+                        "label-caps": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+                        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+                        "display-md-mobile": ["24px", { lineHeight: "32px", fontWeight: "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: theme('colors.base-layer'); color: theme('colors.on-surface'); }
+        
+        /* Shimmer Loading Effect for Thumbnails */
+        .shimmer-bg {
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite linear;
+        }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        /* Film Grain Overlay */
+        .film-grain {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.05;
+            mix-blend-mode: overlay;
+        }
+
+        /* Elevated Card Styles */
+        .elevated-card {
+            background-color: theme('colors.elevated-layer');
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Hide scrollbar for horizontal scrolling */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="antialiased min-h-screen font-body-lg text-body-lg overflow-x-hidden">
+<!-- TopNavBar JSON Injection -->
+<nav aria-label="Top Navigation" class="fixed top-0 right-0 w-[calc(100%-64px)] h-top-bar-height bg-surface/80 backdrop-blur-md border-b border-white/10 shadow-sm z-50 flex justify-between items-center px-margin-desktop ml-rail-width">
+<div class="flex items-center gap-6">
+<span class="font-display-md text-display-md-mobile text-primary">Drama Studio</span>
+<div class="hidden md:flex gap-6 items-center border-l border-white/10 pl-6 h-6">
+<a class="text-primary font-bold hover:text-primary-container transition-colors opacity-80 hover:opacity-100 flex items-center gap-2" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">video_library</span>
+                    Series
+                </a>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors opacity-80 hover:opacity-100 flex items-center gap-2" href="#">
+<span class="material-symbols-outlined">movie</span>
+                    Episode
+                </a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<!-- SpendPill -->
+<div class="flex items-center gap-2 bg-crimson-spend/10 text-crimson-spend border border-crimson-spend/30 rounded-full px-3 py-1 font-tabular-nums text-tabular-nums">
+<span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>
+<span>$2,450.00</span>
+</div>
+<!-- Mode Badge -->
+<div class="hidden md:flex items-center gap-1 bg-surface-container text-on-surface-variant rounded px-2 py-1 font-label-caps text-label-caps border border-white/5">
+                Director Mode
+            </div>
+<div class="flex items-center gap-3">
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</div>
+</nav>
+<!-- SideNavBar JSON Injection -->
+<nav aria-label="Side Navigation" class="fixed left-0 top-0 h-full w-rail-width bg-background dark:bg-background border-r border-white/10 bg-surface-container-lowest shadow-2xl z-50 flex flex-col items-center py-margin-desktop gap-stack-gap">
+<div class="mb-6 rounded-full border-2 border-primary/30 p-1 w-10 h-10 overflow-hidden">
+<img alt="Director Profile" class="object-cover w-full h-full rounded-full" data-alt="A striking minimalist avatar portrait of a director in a neon-lit, moody sci-fi setting, cinematic lighting, deep shadows, high contrast." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOi9txdrAEHNwSyVv7SNm7S734PWgy-gXuudzXc7Ol4lIAcJYt0BfKJ3nMsSTa4-4ismrhz0ckWa715d2oj0YEDQZatdZBu3N7UuKagO8qVN55e6Tc9o7fNKToMBcCCjAzaL_shl203Zfbv19B7QYZB4VVe9dh-B5UwSP13KApqjxHqDphInkuf5TY-pUXbmtaY6pSI4VfLsz7XUl-XJsKbaUdTReb0tZLbAHctoNop27AFu7pxkZwORI3c1hcJdm62HDuiXmhEksA"/>
+</div>
+<!-- Navigation Tabs -->
+<a class="text-on-surface-variant opacity-60 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 transition-transform p-2 rounded-lg flex flex-col items-center gap-1 group" href="#" title="Dashboard">
+<span class="material-symbols-outlined text-[24px] group-hover:scale-110 transition-transform">dashboard</span>
+<span class="font-label-caps text-label-caps hidden md:block text-[10px]">Dash</span>
+</a>
+<a class="text-on-surface-variant opacity-60 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 transition-transform p-2 rounded-lg flex flex-col items-center gap-1 group" href="#" title="New">
+<span class="material-symbols-outlined text-[24px] group-hover:scale-110 transition-transform">add_box</span>
+<span class="font-label-caps text-label-caps hidden md:block text-[10px]">New</span>
+</a>
+<a class="text-primary border-r-2 border-primary bg-surface-container-high scale-95 active:scale-90 transition-transform p-2 flex flex-col items-center gap-1 w-full" href="#" title="Library">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">video_library</span>
+<span class="font-label-caps text-label-caps hidden md:block text-[10px]">Lib</span>
+</a>
+<a class="text-on-surface-variant opacity-60 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 transition-transform p-2 rounded-lg flex flex-col items-center gap-1 group" href="#" title="Trends">
+<span class="material-symbols-outlined text-[24px] group-hover:scale-110 transition-transform">trending_up</span>
+<span class="font-label-caps text-label-caps hidden md:block text-[10px]">Trends</span>
+</a>
+<div class="mt-auto"></div>
+<a class="text-on-surface-variant opacity-60 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 transition-transform p-2 rounded-lg flex flex-col items-center gap-1 group" href="#" title="Settings">
+<span class="material-symbols-outlined text-[24px] group-hover:scale-110 transition-transform">settings</span>
+</a>
+</nav>
+<!-- Main Content Canvas -->
+<main class="ml-rail-width pt-top-bar-height min-h-screen">
+<!-- Header Section: Cinematic Backdrop -->
+<header class="relative w-full h-[512px] min-h-[400px] bg-surface-layer overflow-hidden border-b border-white/10 flex items-end">
+<!-- Background Image -->
+<div class="absolute inset-0 bg-cover bg-center bg-no-repeat w-full h-full opacity-40 mix-blend-luminosity blur-[2px] scale-105" data-alt="A wide cinematic 16:9 establishing shot of a futuristic cyberpunk city. Rain slicked streets reflect neon signs in deep blues and magenta. A lone detective silhouette stands in an alleyway. Dense fog, gritty, high-contrast film noir aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDiRZW1jHOfVYlD7Gw2AVR4setZHy3AUW2yEIPssNlJUPCx4H4DTnHCZqbGZrQ37baAXdd7ojRlTeA5zr5NrEZnyigj_yXRYK-vAr-C24XmJaJpBYkwth_C-o0kOgmRjJQiEdMpp0rR5Jb9X2za9FYTGTCh9Q_JOPnY-P9jnwKTB3CVUhCjBASw3-Gr_VKVS6c-gqZEaVXX4EmyggRIL50mExf7VJ6YXNMzfMGy11jcgfpqGWBgdcRBOmiIWZ3_-hoPzSzkTznKs15z')"></div>
+<!-- Gradient Overlay for readability -->
+<div class="absolute inset-0 bg-gradient-to-t from-base-layer via-base-layer/60 to-transparent"></div>
+<div class="film-grain"></div>
+<div class="relative z-10 w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin-desktop pb-margin-desktop flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div class="flex-1 max-w-3xl">
+<div class="flex items-center gap-3 mb-4">
+<span class="bg-surface-container-highest text-on-surface px-3 py-1 rounded font-label-caps text-label-caps border border-white/5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">movie_edit</span>
+                            In Production
+                        </span>
+<span class="bg-surface-container-highest text-on-surface px-3 py-1 rounded font-label-caps text-label-caps border border-white/5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">format_list_numbered</span>
+                            6 Episodes
+                        </span>
+</div>
+<h1 class="font-display-lg text-display-md-mobile md:text-display-lg text-white mb-2 shadow-black drop-shadow-lg">Neon Shadows</h1>
+<p class="font-title-lg text-title-lg text-on-surface-variant max-w-2xl drop-shadow-md border-l-2 border-primary pl-4">
+                        A disgraced detective hunts a digital ghost through the rain-soaked alleys of sector 4.
+                    </p>
+</div>
+<div class="shrink-0 pb-2">
+<button class="bg-primary hover:bg-primary-container text-on-primary font-title-lg text-title-lg px-6 py-3 rounded-lg flex items-center gap-2 transition-all active:scale-95 shadow-[0_0_15px_rgba(255,201,129,0.3)] hover:shadow-[0_0_25px_rgba(255,201,129,0.5)]">
+<span class="material-symbols-outlined">add</span>
+                        Add Episode
+                    </button>
+</div>
+</div>
+</header>
+<!-- Content Container -->
+<div class="w-full max-w-[1440px] mx-auto p-margin-mobile md:p-margin-desktop space-y-12 pb-24">
+<!-- Cast / Character Library Section -->
+<section class="space-y-4">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-display-md text-display-md-mobile md:text-display-md text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">groups</span>
+                            Cast &amp; Characters
+                        </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Reused across every episode for absolute consistency.</p>
+</div>
+<button class="text-primary hover:text-primary-container font-label-caps text-label-caps flex items-center gap-1 transition-colors">
+                        View Library <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+<!-- Horizontal Scroll Container -->
+<div class="flex gap-4 overflow-x-auto hide-scrollbar pb-4 snap-x">
+<!-- CastCard: Protagonist -->
+<div class="snap-start shrink-0 w-[180px] h-[320px] rounded-[14px] elevated-card relative overflow-hidden group cursor-pointer">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="A vertical portrait in 9:16 aspect ratio of a gritty, middle-aged male detective in a rain-soaked trench coat. Cinematic noir lighting, rim light, deep shadows, cyber-noir aesthetic, intense expression." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAbzzxbvrnqn4gfgGkmRcj_NLbqc5jNXkivEj1bZIdRepv-qrJlbs8o2EYeeBhUepJvRpsLxgbNXHIQqT7OXTu8tW4d4qRvmk0_DTN1fMH3q8sHTi0xsj3Swgs4GjG6W6cEmeLysuqT2NRYCDdknSMN5HVF2BXu_-lV1t2gPdLinciEebaLkJjr1HEEf-oBJQayupn_M_HkB1VQCzOPSfgDK9smJXxNDAkt-zjzdod-bGs11h7klNoeSgeI8bCwrygVTnaT8SxHmy-F')"></div>
+<!-- Gradient to make text readable -->
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+<!-- Locked Badge -->
+<div class="absolute top-2 right-2 bg-black/40 backdrop-blur-md border border-white/20 rounded-full px-2 py-1 flex items-center gap-1 shadow-lg">
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="font-label-caps text-label-caps text-primary text-[10px]">Locked</span>
+</div>
+<div class="absolute bottom-0 left-0 w-full p-4 flex flex-col gap-1">
+<span class="bg-surface/80 text-on-surface-variant font-label-caps text-label-caps text-[10px] px-2 py-0.5 rounded w-max border border-white/10 backdrop-blur-sm">Protagonist</span>
+<h3 class="font-title-lg text-title-lg text-white">Detective Kael</h3>
+</div>
+</div>
+<!-- CastCard: Antagonist -->
+<div class="snap-start shrink-0 w-[180px] h-[320px] rounded-[14px] elevated-card relative overflow-hidden group cursor-pointer">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="A vertical portrait in 9:16 aspect ratio of a mysterious female antagonist with glowing cybernetic augmentations around her eyes. Cold blue and magenta rim lighting, cinematic noir style, intimidating posture, deep black background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBvcOd8G1LMTFdhQSLSZxmD4uPehrQmbGfhR72tBzsqbuA_c7BRVtor_B8Vomi6qpl7pR5CWI44iW01Q48sSkBVhGSHynfRQl6fRTiPbVF2HpLXLbHPCoueuiAWoj8dtSJc3TiHs8nrUi3ZgL1LWCnMkIcu01C3DrUl_M5EIRNV1NhiBysd4WD9EgFMZ8Z_iOFPGVQ_-sYskQb0AY_y99BU0ZTDOqszRRiQOvb5MmUhdxQpv_NvJKGQoYzUHUdDzpnilBXvkKkaZkic')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+<div class="absolute top-2 right-2 bg-black/40 backdrop-blur-md border border-white/20 rounded-full px-2 py-1 flex items-center gap-1 shadow-lg">
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="font-label-caps text-label-caps text-primary text-[10px]">Locked</span>
+</div>
+<div class="absolute bottom-0 left-0 w-full p-4 flex flex-col gap-1">
+<span class="bg-error-container/80 text-on-error-container font-label-caps text-label-caps text-[10px] px-2 py-0.5 rounded w-max border border-error-container/50 backdrop-blur-sm">Antagonist</span>
+<h3 class="font-title-lg text-title-lg text-white">Elena Vance</h3>
+</div>
+</div>
+<!-- CastCard: Sidekick -->
+<div class="snap-start shrink-0 w-[180px] h-[320px] rounded-[14px] elevated-card relative overflow-hidden group cursor-pointer border border-white/5 border-dashed bg-surface-container flex items-center justify-center hover:bg-surface-container-high transition-colors">
+<div class="flex flex-col items-center gap-2 opacity-50">
+<span class="material-symbols-outlined text-[32px]">person_add</span>
+<span class="font-label-caps text-label-caps">Add Character</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Episodes Section -->
+<section class="space-y-6">
+<div class="flex items-center justify-between border-b border-white/10 pb-4">
+<h2 class="font-display-md text-display-md-mobile md:text-display-md text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">view_timeline</span>
+                        Episode Pipeline
+                    </h2>
+<div class="flex items-center gap-2 bg-surface-container-highest rounded-lg p-1">
+<button class="p-1 rounded bg-surface border border-white/10 text-primary shadow"><span class="material-symbols-outlined text-[20px]">view_list</span></button>
+<button class="p-1 rounded hover:bg-surface/50 text-on-surface-variant transition-colors"><span class="material-symbols-outlined text-[20px]">grid_view</span></button>
+</div>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Episode Row: Ready / Completed -->
+<div class="elevated-card rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center gap-6 group hover:bg-surface-container-high transition-colors cursor-pointer relative overflow-hidden">
+<!-- Thumbnail9x16 -->
+<div class="w-16 h-[114px] shrink-0 rounded-lg overflow-hidden relative border border-white/10">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A 9:16 vertical thumbnail image showing a close up of a glowing holographic interface in a dark, grimy alleyway. Cinematic sci-fi noir lighting, deep shadows, bright neon blue holograms." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAK3yo-fPqbcEkBAAQDWiax4khr0qNY2uscrP1oeOs_ZC8RJlcOToA39rrt7xY2ljV1QaNge-8qiR_iCALFQWFL9h3J0rF0fE6oKR3Kgu9rqgnqhxqiZe4wrNcFfdeqwUJLWYF0ityrZHiGRSGvySJJ-ay6A4CKwgxTZulLGWX1LqSU76Mess_-G28yaY5k_4Ma1UsCvGOcC570zCyqwJ5MeTMOJdfZoGNaG61iKOoDAr4FyUmP07rCfGUd_F4s9Wj0R0zMVOu_PyKE')"></div>
+</div>
+<!-- Data -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-3 mb-1">
+<span class="font-tabular-nums text-tabular-nums text-on-surface-variant bg-surface-container-highest px-2 py-0.5 rounded border border-white/5">E01</span>
+<span class="bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded text-[10px] font-label-caps tracking-widest flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">check_circle</span> Ready
+                                </span>
+</div>
+<h3 class="font-title-lg text-title-lg text-white truncate">The Ghost in the Shell</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-1">Kael discovers a digitized memory module at the scene of a cyber-murder.</p>
+</div>
+<!-- Metadata & Actions -->
+<div class="flex items-center gap-6 w-full md:w-auto justify-between md:justify-end border-t border-white/5 pt-4 md:border-0 md:pt-0 mt-4 md:mt-0">
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Cost</span>
+<div class="font-tabular-nums text-tabular-nums text-crimson-spend">$45.00</div>
+</div>
+<button class="bg-surface border border-primary text-primary hover:bg-primary hover:text-on-primary px-4 py-2 rounded-lg font-title-lg text-[14px] font-semibold transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                                Review
+                            </button>
+</div>
+</div>
+<!-- Episode Row: Generating -->
+<div class="elevated-card rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center gap-6 relative overflow-hidden border border-secondary-container/30">
+<!-- Shimmer Background for active generation -->
+<div class="absolute top-0 left-0 w-full h-[2px] shimmer-bg"></div>
+<!-- Thumbnail9x16 - Shimmer State -->
+<div class="w-16 h-[114px] shrink-0 rounded-lg overflow-hidden relative border border-white/10 bg-surface-container-highest flex items-center justify-center">
+<div class="absolute inset-0 shimmer-bg opacity-20"></div>
+<span class="material-symbols-outlined text-on-surface-variant animate-pulse">hourglass_empty</span>
+</div>
+<!-- Data -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-3 mb-1">
+<span class="font-tabular-nums text-tabular-nums text-on-surface-variant bg-surface-container-highest px-2 py-0.5 rounded border border-white/5">E02</span>
+<span class="bg-secondary-container/20 text-secondary border border-secondary-container/50 px-2 py-0.5 rounded text-[10px] font-label-caps tracking-widest flex items-center gap-1 animate-pulse">
+<span class="material-symbols-outlined text-[12px] animate-spin">sync</span> Generating...
+                                </span>
+</div>
+<h3 class="font-title-lg text-title-lg text-white truncate">Static Pulse</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-1">Elena Vance sets a trap in the abandoned server farms of Sector 4.</p>
+</div>
+<!-- Metadata & Actions -->
+<div class="flex items-center gap-6 w-full md:w-auto justify-between md:justify-end border-t border-white/5 pt-4 md:border-0 md:pt-0 mt-4 md:mt-0 opacity-50 pointer-events-none">
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Est. Cost</span>
+<div class="font-tabular-nums text-tabular-nums text-crimson-spend">~$40.00</div>
+</div>
+<!-- AI Button Variant -->
+<button class="bg-gradient-to-r from-secondary-container to-[#7a22ff] text-white px-4 py-2 rounded-lg font-title-lg text-[14px] font-semibold flex items-center gap-2 shadow-[0_0_15px_rgba(87,27,193,0.3)]">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+                                Generate
+                            </button>
+</div>
+</div>
+<!-- Episode Row: Planned -->
+<div class="bg-surface-container rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center gap-6 border border-white/5 opacity-70 hover:opacity-100 transition-opacity">
+<!-- Thumbnail9x16 - Empty State -->
+<div class="w-16 h-[114px] shrink-0 rounded-lg overflow-hidden relative border border-white/10 bg-surface-container-highest flex items-center justify-center border-dashed">
+<span class="material-symbols-outlined text-on-surface-variant">movie</span>
+</div>
+<!-- Data -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-3 mb-1">
+<span class="font-tabular-nums text-tabular-nums text-on-surface-variant bg-surface px-2 py-0.5 rounded border border-white/5">E03</span>
+<span class="bg-surface-variant text-on-surface-variant border border-white/10 px-2 py-0.5 rounded text-[10px] font-label-caps tracking-widest flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">edit_document</span> Planned
+                                </span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface truncate">Neon Rain</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-1">A standoff at the monorail station leaves Kael wounded and questioning reality.</p>
+</div>
+<!-- Metadata & Actions -->
+<div class="flex items-center gap-6 w-full md:w-auto justify-between md:justify-end border-t border-white/5 pt-4 md:border-0 md:pt-0 mt-4 md:mt-0">
+<!-- AI Button Variant - Active for Generation -->
+<button class="bg-surface border border-secondary-container/50 text-secondary hover:bg-gradient-to-r hover:from-secondary-container hover:to-[#7a22ff] hover:text-white hover:border-transparent px-4 py-2 rounded-lg font-title-lg text-[14px] font-semibold transition-all flex items-center gap-2 group shadow-sm hover:shadow-[0_0_15px_rgba(87,27,193,0.4)]">
+<span class="material-symbols-outlined text-[18px] group-hover:animate-pulse">auto_awesome</span>
+                                Generate
+                            </button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>

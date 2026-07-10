@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Noir Studio | Trend Generation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Playfair+Display:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(21, 21, 28, 0.7);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .violet-glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.15);
+        }
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite linear;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .grain-overlay {
+            position: absolute;
+            inset: 0;
+            opacity: 0.05;
+            pointer-events: none;
+            background-image: url("https://www.transparenttextures.com/patterns/stardust.png");
+        }
+        .pulse-dna {
+            animation: pulse-slow 3s infinite ease-in-out;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 0.4; transform: scale(0.98); }
+            50% { opacity: 0.8; transform: scale(1.02); }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#410006",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "secondary-fixed": "#e9ddff",
+                        "primary-container": "#f0a93b",
+                        "on-secondary-container": "#c4abff",
+                        "outline-variant": "#514535",
+                        "primary-fixed-dim": "#ffb952",
+                        "surface-container-lowest": "#0c0e10",
+                        "on-primary-container": "#644000",
+                        "primary-fixed": "#ffddb4",
+                        "surface": "#111415",
+                        "on-tertiary-container": "#94041b",
+                        "inverse-on-surface": "#2f3132",
+                        "surface-dim": "#111415",
+                        "on-primary": "#452b00",
+                        "surface-container": "#1e2021",
+                        "surface-bright": "#37393b",
+                        "on-tertiary": "#68000f",
+                        "tertiary-fixed-dim": "#ffb3b0",
+                        "on-surface-variant": "#d6c4af",
+                        "surface-container-highest": "#333537",
+                        "tertiary-fixed": "#ffdad8",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "secondary": "#d0bcff",
+                        "on-error": "#690005",
+                        "on-primary-fixed-variant": "#633f00",
+                        "on-surface": "#e2e2e4",
+                        "surface-container-high": "#282a2c",
+                        "surface-variant": "#333537",
+                        "error": "#ffb4ab",
+                        "secondary-container": "#571bc1",
+                        "primary": "#ffc981",
+                        "surface-container-low": "#1a1c1d",
+                        "on-background": "#e2e2e4",
+                        "surface-tint": "#ffb952",
+                        "outline": "#9e8e7c",
+                        "background": "#111415",
+                        "tertiary": "#ffc4c2",
+                        "tertiary-container": "#ff9c99",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#92011a",
+                        "on-secondary-fixed": "#23005c",
+                        "on-secondary": "#3c0091",
+                        "inverse-surface": "#e2e2e4",
+                        "inverse-primary": "#825500",
+                        "on-primary-fixed": "#291800",
+                        "error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-gap": "8px",
+                        "rail-width": "64px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "top-bar-height": "56px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Inter"],
+                        "tabular-nums": ["Inter"],
+                        "display-lg": ["Playfair Display"],
+                        "title-lg": ["Inter"],
+                        "display-md": ["Playfair Display"],
+                        "display-md-mobile": ["Playfair Display"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "tabular-nums": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "display-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "display-md-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-lg selection:bg-primary/30 overflow-hidden">
+<!-- Global Layout Wrapper -->
+<div class="flex h-screen w-full">
+<!-- SideNavBar (Shared Component) -->
+<aside class="flex flex-col items-center py-gutter w-rail-width h-screen bg-surface-container border-r border-white/10 shadow-sm z-50 fixed left-0 top-0">
+<div class="mb-12">
+<span class="font-display-md text-display-md font-bold text-primary">N</span>
+</div>
+<nav class="flex flex-col space-y-8 items-center flex-1">
+<button class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface p-2 rounded-lg transition-all duration-300" title="Dashboard">
+<span class="material-symbols-outlined">dashboard</span>
+</button>
+<button class="text-primary border-r-2 border-primary p-2 rounded-lg transition-all duration-300" title="Trends">
+<span class="material-symbols-outlined">trending_up</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface p-2 rounded-lg transition-all duration-300" title="New">
+<span class="material-symbols-outlined">add_box</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface p-2 rounded-lg transition-all duration-300" title="Library">
+<span class="material-symbols-outlined">video_library</span>
+</button>
+</nav>
+<div class="mt-auto flex flex-col items-center space-y-6">
+<button class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface p-2 rounded-lg transition-all duration-300">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A cinematic close-up of a professional film director with sharp lighting, reflecting a high-end noir studio aesthetic with deep shadows and amber highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfQFJ48PuLGNpGcZC82guIWyIP1fCTpbbbxGMD3BkRppE7red-he2VOi4cxA-cwVWAiMMx_9cgkLx35i1Rbg0srkPokyKC6OqkO6ItOQY-Xip4nWQBdwxr3SCM0xq-FDL23KqjuNh8wQk2uBudsmJyNJVYDStQoyJtYM3ASqdzVa15vyVEcllxqNVv1x0df7ERWnadPL1Wz-xochfy7xzx_hzJX48hXR6WdAWvvQKrSWAdrFfScVhhHyGvA-dX_Dry5arC6qQQdD-9"/>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 ml-rail-width flex flex-col h-screen relative">
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 right-0 left-rail-width h-top-bar-height flex justify-between items-center px-margin-desktop bg-surface-dim/80 backdrop-blur-md border-b border-white/10 z-40">
+<div class="flex items-center space-x-6">
+<h1 class="font-display-md-mobile text-display-md-mobile text-primary font-bold">Noir Studio</h1>
+<div class="h-4 w-px bg-white/10"></div>
+<nav class="hidden md:flex space-x-4">
+<a class="font-title-lg text-title-lg text-on-surface font-bold hover:text-primary transition-colors" href="#">Series</a>
+<a class="font-title-lg text-title-lg text-on-surface-variant hover:text-primary transition-colors" href="#">Character</a>
+</nav>
+</div>
+<div class="flex items-center space-x-4">
+<div class="bg-error-container/20 text-error px-3 py-1 rounded-full flex items-center space-x-2 border border-error/20">
+<span class="font-tabular-nums text-tabular-nums font-bold">1,250</span>
+<span class="material-symbols-outlined text-[14px]">monetization_on</span>
+</div>
+<button class="bg-primary text-on-primary font-label-caps text-label-caps px-4 py-2 rounded-lg hover:brightness-110 active:scale-95 transition-all">
+                        Director Mode
+                    </button>
+<div class="flex items-center space-x-2 text-on-surface-variant">
+<span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">notifications</span>
+</div></div></header></div></div></body></html>

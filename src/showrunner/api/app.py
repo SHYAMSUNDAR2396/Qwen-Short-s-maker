@@ -1,30 +1,49 @@
 """FastAPI front end — submit a brief, poll status, approve keyframes.
 
-Endpoints:
+Single-episode endpoints:
   POST /run            {"brief": "..."} → {"run_id": "..."}
   GET  /run/{id}       → ShowState JSON (current pipeline state)
   GET  /run/{id}/keyframes  → list of keyframe URLs for human review
   POST /run/{id}/approve    → resume pipeline after human gate
+
+Series (Drama Studio) endpoints:
+  POST /api/series                              → plan a series (novel/idea)
+  GET  /api/series                               → list series
+  GET  /api/series/{sid}                         → series detail
+  POST /api/series/{sid}/episodes/{eid}/generate → run to the keyframe gate
+  POST /api/series/{sid}/episodes/{eid}/approve  → resume to final MP4
+  GET  /api/media?path=...                       → serve a file under out/
+  GET  /api/config                                → {"mock": bool}
+
+Static Studio SPA is mounted at "/" (see bottom of file).
 """
 from __future__ import annotations
 
+import threading
 import uuid
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from .. import config
 from ..graph import build_graph, run_pipeline, _OUT_DIR
 from ..state import ShowState
 from ..agents import trend_scout
+from ..series.models import Series, SeriesStore
+from ..series import orchestrator as series_orc
+from ..series.planner import plan_series
 
 app = FastAPI(title="AI Showrunner", version="0.1.0")
 
 # In-memory run registry (replace with DB in production).
 _runs: dict[str, dict[str, Any]] = {}
 _graph = build_graph()
+
+_series_store = SeriesStore()
 
 
 class RunRequest(BaseModel):
@@ -33,6 +52,21 @@ class RunRequest(BaseModel):
 
 class ApproveRequest(BaseModel):
     approved: bool = True
+
+
+class SeriesRequest(BaseModel):
+    source: str
+    source_kind: str = "idea"       # "idea" | "novel"
+    n_episodes: int = 3
+
+
+class EpisodeApproveRequest(BaseModel):
+    approved: bool = True
+
+
+@app.get("/api/config")
+def get_config() -> dict:
+    return {"mock": config.MOCK}
 
 
 @app.get("/trends/genres")
@@ -135,3 +169,145 @@ def approve_run(run_id: str, req: ApproveRequest) -> dict:
         "final_video": state.final_video,
     }
     return _runs[run_id]
+
+
+# ── Series (Drama Studio) ───────────────────────────────────────────────────
+# Generation is slow (video polling) so it runs in a background thread; the
+# in-memory series/episode status is polled by the UI. Persisted via
+# SeriesStore JSON so state survives a process restart between calls.
+
+_episode_locks: dict[str, threading.Lock] = {}
+
+
+def _lock_for(ep_key: str) -> threading.Lock:
+    return _episode_locks.setdefault(ep_key, threading.Lock())
+
+
+def _get_series_or_404(sid: str) -> Series:
+    series = _series_store.load(sid)
+    if not series:
+        raise HTTPException(404, "Series not found")
+    return series
+
+
+def _get_episode_or_404(series: Series, eid: str):
+    ep = series.episode(eid)
+    if not ep:
+        raise HTTPException(404, "Episode not found")
+    return ep
+
+
+@app.post("/api/series", status_code=201)
+def create_series(req: SeriesRequest) -> dict:
+    if not req.source.strip():
+        raise HTTPException(400, "source must not be empty")
+    series = plan_series(req.source, n_episodes=req.n_episodes, source_kind=req.source_kind)
+    _series_store.save(series)
+    return series.model_dump()
+
+
+@app.get("/api/series")
+def list_series() -> dict:
+    return {"series": [s.model_dump() for s in _series_store.list()]}
+
+
+@app.get("/api/series/{sid}")
+def get_series(sid: str) -> dict:
+    return _get_series_or_404(sid).model_dump()
+
+
+def _run_generate(sid: str, eid: str) -> None:
+    try:
+        series = _get_series_or_404(sid)
+        ep = _get_episode_or_404(series, eid)
+        series_orc.start_episode(_series_store, series, ep)
+    except Exception as e:
+        series = _get_series_or_404(sid)
+        ep = _get_episode_or_404(series, eid)
+        ep.status = "halted"
+        ep.halt_reason = str(e)
+        series_orc._sync_episode(series, ep)
+        _series_store.save(series)
+
+
+@app.post("/api/series/{sid}/episodes/{eid}/generate", status_code=202)
+def generate_episode(sid: str, eid: str) -> dict:
+    series = _get_series_or_404(sid)
+    ep = _get_episode_or_404(series, eid)
+    if ep.status == "generating":
+        return {"status": "generating"}
+    lock = _lock_for(f"{sid}:{eid}")
+    if lock.locked():
+        return {"status": "generating"}
+
+    # Flip status synchronously before returning, so a client that polls
+    # immediately after this call never observes the stale pre-generate state.
+    ep.status = "generating"
+    series_orc._sync_episode(series, ep)
+    _series_store.save(series)
+
+    def _worker():
+        with lock:
+            _run_generate(sid, eid)
+
+    threading.Thread(target=_worker, daemon=True).start()
+    return {"status": "generating"}
+
+
+def _run_approve(sid: str, eid: str) -> None:
+    try:
+        series = _get_series_or_404(sid)
+        ep = _get_episode_or_404(series, eid)
+        series_orc.approve_episode(_series_store, series, ep)
+    except Exception as e:
+        series = _get_series_or_404(sid)
+        ep = _get_episode_or_404(series, eid)
+        ep.status = "halted"
+        ep.halt_reason = str(e)
+        series_orc._sync_episode(series, ep)
+        _series_store.save(series)
+
+
+@app.post("/api/series/{sid}/episodes/{eid}/approve", status_code=202)
+def approve_episode_endpoint(sid: str, eid: str, req: EpisodeApproveRequest) -> dict:
+    series = _get_series_or_404(sid)
+    ep = _get_episode_or_404(series, eid)
+    if ep.status != "awaiting_approval":
+        raise HTTPException(400, f"Episode is not awaiting approval (status={ep.status})")
+    if not req.approved:
+        ep.status = "planned"
+        series_orc._sync_episode(series, ep)
+        _series_store.save(series)
+        return {"status": "planned"}
+
+    lock = _lock_for(f"{sid}:{eid}")
+
+    # Flip status synchronously before returning (see generate_episode).
+    ep.status = "generating"
+    series_orc._sync_episode(series, ep)
+    _series_store.save(series)
+
+    def _worker():
+        with lock:
+            _run_approve(sid, eid)
+
+    threading.Thread(target=_worker, daemon=True).start()
+    return {"status": "generating"}
+
+
+@app.get("/api/media")
+def get_media(path: str) -> FileResponse:
+    """Serve a file from under out/ (keyframes, clips, final MP4s)."""
+    out_root = Path("out").resolve()
+    requested = (out_root / path).resolve()
+    if out_root not in requested.parents and requested != out_root:
+        raise HTTPException(403, "Path escapes the media root")
+    if not requested.exists():
+        raise HTTPException(404, "File not found")
+    return FileResponse(str(requested))
+
+
+# ── Static Studio SPA ────────────────────────────────────────────────────────
+_static_dir = Path(__file__).resolve().parent / "static"
+if _static_dir.is_dir():
+    app.mount("/", StaticFiles(directory=str(_static_dir), html=True), name="studio")

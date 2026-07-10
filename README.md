@@ -137,21 +137,33 @@ Infrastructure (Alibaba Cloud)
 │   │   └── _mockmedia.py            ffmpeg/Pillow stubs for zero-spend local runs
 │   │
 │   ├── assembly/
-│   │   ├── compose.py               ffmpeg: normalize, concat, audio mix
-│   │   └── subtitles.py             SRT builder from shot narration + timings
+│   │   ├── compose.py               ffmpeg: normalize, concat, audio mix, extract_frame
+│   │   ├── subtitles.py             SRT builder from shot narration + timings
+│   │   └── music.py                 Background music mix (genre track or synth bed)
+│   │
+│   ├── series/                      Drama Studio: novel/idea → multi-episode series
+│   │   ├── models.py                 Series · EpisodePlan · CharacterProfile · SeriesStore
+│   │   ├── planner.py                novel/idea → cast + N episode briefs + cliffhangers
+│   │   └── orchestrator.py           bridges a Series episode to the existing pipeline
 │   │
 │   └── api/
-│       └── app.py                   FastAPI: POST /run, GET /run/{id}, approve, trends
+│       ├── app.py                   FastAPI: /run, /api/series/*, /api/media, /trends
+│       └── static/                  Drama Studio SPA (vanilla HTML/CSS/JS, no build step)
 │
 ├── scripts/
 │   └── dev_slice.py                 Phase 1 smoke test — 3-shot end-to-end run
+│
+├── docs/
+│   └── STITCH_UI_REQUIREMENTS.md    Studio UI/UX spec (design system + per-screen prompts)
 │
 └── tests/
     ├── test_budget_guard.py         Budget cap halt before video spend
     ├── test_critic_gate.py          Critic pass/fail/max-revisions logic
     ├── test_slice.py                Mock end-to-end pipeline: brief → ShowState → MP4
     ├── test_trend_scout.py          Genre listing, mock fetch, cache, visual_narrative
-    └── test_writer_craft.py         Craft fields: central_conflict, hook, motif, sub-scores
+    ├── test_writer_craft.py         Craft fields: central_conflict, hook, motif, sub-scores
+    ├── test_wan_retry.py            Wan retry classification (transient vs permanent)
+    └── test_series.py               Planner, SeriesStore, character constancy, music mix
 ```
 
 ---
@@ -394,6 +406,69 @@ curl -s -X POST http://localhost:8000/run/$RUN_ID/approve \
 
 ---
 
+### Option D — Drama Studio (web UI)
+
+A TopView-style browser Studio built on the same FastAPI app: paste a novel
+excerpt or a one-line idea, plan a **multi-episode series with a constant
+cast**, then generate each episode through the approval-gated pipeline.
+
+```bash
+pip install ".[api]"
+uvicorn showrunner.api.app:app --reload --port 8000
+```
+
+Open `http://localhost:8000` in a browser.
+
+**Flow:** Dashboard → *New Series* (idea or pasted novel + episode count) →
+series is planned (cast + N episode briefs with cliffhangers) → open an
+episode → *Generate Storyboard* (script + 8 keyframes, no video spend) →
+review → *Approve & Generate Video* → player with download + spend breakdown
+→ *Generate Next Episode* (reuses the same locked character reference).
+
+**Character constancy across episodes** — the mechanism, not a special case:
+`art_director.py` already skips reference-image generation when
+`character.ref_image` is set, and `writer.py` preserves a seeded character
+instead of inventing a new one. The Series orchestrator (`series/orchestrator.py`)
+exploits this: episode 1 seeds an unlocked character, locks a reference during
+generation, and copies that reference back onto the series' protagonist —
+so every subsequent episode is seeded with the same face/outfit for free.
+
+**New endpoints** (`src/showrunner/api/app.py`):
+
+```
+POST /api/series                                {source, source_kind, n_episodes}
+GET  /api/series                                 list all series
+GET  /api/series/{sid}                           series detail (cast + episodes)
+POST /api/series/{sid}/episodes/{eid}/generate    run to the keyframe gate (async)
+POST /api/series/{sid}/episodes/{eid}/approve     resume to final MP4 (async)
+GET  /api/media?path=...                          serve a file under out/
+GET  /api/config                                  {"mock": true|false}
+```
+
+Generation runs in a background thread (Wan polling is slow); the UI polls
+`GET /api/series/{sid}` until an episode's status leaves `generating`.
+
+**New modules:**
+
+```
+src/showrunner/series/
+├── models.py          Series · EpisodePlan · CharacterProfile · SeriesStore (JSON)
+├── planner.py          novel/idea → cast + N episode briefs + cliffhangers (qwen-plus)
+└── orchestrator.py     bridges a Series episode to the existing LangGraph pipeline
+
+src/showrunner/assembly/music.py   background music, ducked under the voiceover
+                                     (genre-matched track from MUSIC_DIR, or a
+                                     synthesized ambient bed — no assets required)
+
+src/showrunner/api/static/         the Studio SPA (vanilla HTML/CSS/JS, no build step)
+```
+
+Series state persists as flat JSON at `out/series/{id}/series.json` — no
+database required for the demo. See `docs/STITCH_UI_REQUIREMENTS.md` for the
+full UI/UX spec (design system + per-screen prompts) if regenerating the UI.
+
+---
+
 ## Trend Scout — how it works
 
 ### Signal sources
@@ -473,7 +548,7 @@ A revision note from the Critic names the specific failing dimension so the Writ
 SHOWRUNNER_MOCK=1 pytest tests/ -v
 ```
 
-All 30 tests pass:
+All 40 tests pass:
 
 ```
 tests/test_budget_guard.py::test_guard_allows_within_cap                         PASSED
@@ -506,6 +581,16 @@ tests/test_writer_craft.py::test_writer_emits_character_arc_fields              
 tests/test_writer_craft.py::test_writer_narration_exactly_max_clips              PASSED
 tests/test_writer_craft.py::test_critic_emits_all_sub_scores                     PASSED
 tests/test_writer_craft.py::test_critic_gate_fails_on_weak_hook                  PASSED
+tests/test_wan_retry.py::test_internal_server_error_is_retryable                 PASSED
+tests/test_wan_retry.py::test_timeout_and_throttle_are_retryable                 PASSED
+tests/test_wan_retry.py::test_content_moderation_is_not_retryable                PASSED
+tests/test_wan_retry.py::test_invalid_parameter_is_not_retryable                 PASSED
+tests/test_wan_retry.py::test_permanent_hint_wins_over_retryable_hint            PASSED
+tests/test_wan_retry.py::test_unknown_message_is_not_retryable                  PASSED
+tests/test_series.py::test_plan_series_returns_cast_and_episodes                PASSED
+tests/test_series.py::test_series_store_round_trips                             PASSED
+tests/test_series.py::test_series_character_constant_across_episodes            PASSED
+tests/test_series.py::test_music_mix_falls_back_to_synth_bed                    PASSED
 ```
 
 ---

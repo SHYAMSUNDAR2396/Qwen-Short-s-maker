@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Drama Studio - Generation Progress</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface": "#111415",
+                    "on-primary-container": "#644000",
+                    "outline": "#9e8e7c",
+                    "on-surface": "#e2e2e4",
+                    "on-primary-fixed-variant": "#633f00",
+                    "primary-fixed-dim": "#ffb952",
+                    "on-error": "#690005",
+                    "on-secondary": "#3c0091",
+                    "surface-dim": "#111415",
+                    "error-container": "#93000a",
+                    "on-tertiary": "#68000f",
+                    "on-secondary-container": "#c4abff",
+                    "background": "#111415",
+                    "on-tertiary-fixed": "#410006",
+                    "tertiary-container": "#ff9c99",
+                    "on-error-container": "#ffdad6",
+                    "on-primary": "#452b00",
+                    "secondary-fixed": "#e9ddff",
+                    "inverse-surface": "#e2e2e4",
+                    "surface-container-lowest": "#0c0e10",
+                    "on-background": "#e2e2e4",
+                    "surface-tint": "#ffb952",
+                    "primary-fixed": "#ffddb4",
+                    "inverse-primary": "#825500",
+                    "inverse-on-surface": "#2f3132",
+                    "secondary": "#d0bcff",
+                    "error": "#ffb4ab",
+                    "tertiary-fixed": "#ffdad8",
+                    "surface-container-low": "#1a1c1d",
+                    "surface-bright": "#37393b",
+                    "secondary-container": "#571bc1",
+                    "on-tertiary-fixed-variant": "#92011a",
+                    "on-secondary-fixed-variant": "#5516be",
+                    "outline-variant": "#514535",
+                    "secondary-fixed-dim": "#d0bcff",
+                    "on-tertiary-container": "#94041b",
+                    "surface-container-high": "#282a2c",
+                    "tertiary": "#ffc4c2",
+                    "on-primary-fixed": "#291800",
+                    "tertiary-fixed-dim": "#ffb3b0",
+                    "surface-variant": "#333537",
+                    "surface-container": "#1e2021",
+                    "primary-container": "#f0a93b",
+                    "on-surface-variant": "#d6c4af",
+                    "surface-container-highest": "#333537",
+                    "primary": "#ffc981",
+                    "on-secondary-fixed": "#23005c"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "rail-width": "64px",
+                    "margin-mobile": "16px",
+                    "margin-desktop": "32px",
+                    "top-bar-height": "56px",
+                    "stack-gap": "8px",
+                    "gutter": "16px"
+            },
+            "fontFamily": {
+                    "label-caps": [
+                            "Inter"
+                    ],
+                    "tabular-nums": [
+                            "Inter"
+                    ],
+                    "body-lg": [
+                            "Inter"
+                    ],
+                    "title-lg": [
+                            "Inter"
+                    ],
+                    "display-md": [
+                            "Playfair Display"
+                    ],
+                    "display-lg": [
+                            "Playfair Display"
+                    ],
+                    "body-sm": [
+                            "Inter"
+                    ],
+                    "display-md-mobile": [
+                            "Playfair Display"
+                    ]
+            },
+            "fontSize": {
+                    "label-caps": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.05em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "tabular-nums": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "body-lg": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "title-lg": [
+                            "20px",
+                            {
+                                    "lineHeight": "28px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display-md": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display-lg": [
+                            "48px",
+                            {
+                                    "lineHeight": "56px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "body-sm": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "display-md-mobile": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0B0B0F; /* Enforcing Cinematic Noir Base */
+        }
+        
+        .shimmer {
+            position: relative;
+            overflow: hidden;
+            background-color: #1a1c1d;
+        }
+        
+        .shimmer::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            transform: translateX(-100%);
+            background-image: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0,
+                rgba(255, 255, 255, 0.05) 20%,
+                rgba(255, 255, 255, 0.1) 60%,
+                rgba(255, 255, 255, 0)
+            );
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        .glass-panel {
+            background: rgba(21, 21, 28, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .film-grain {
+            position: relative;
+        }
+        
+        .film-grain::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="text-on-surface antialiased flex h-screen overflow-hidden">
+<!-- SideNavBar (Shared Component) -->
+<nav class="bg-background dark:bg-background text-primary dark:text-primary font-label-caps text-label-caps fixed left-0 top-0 h-full w-rail-width border-r border-white/10 bg-surface-container-lowest shadow-2xl flex flex-col items-center py-margin-desktop gap-stack-gap z-50">
+<div class="mb-8 font-display-md text-display-md text-primary flex justify-center items-center h-12 w-12 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer" title="Drama Studio">
+<span class="material-symbols-outlined" style="font-size: 24px;">movie</span>
+</div>
+<div class="flex flex-col gap-6 w-full items-center flex-1">
+<a class="flex flex-col items-center gap-1 w-full py-2 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 text-on-surface-variant opacity-60" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px]">Dashboard</span>
+</a>
+<a class="flex flex-col items-center gap-1 w-full py-2 text-primary border-r-2 border-primary bg-surface-container-high/50 hover:bg-surface-container-high transition-colors scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add_box</span>
+<span class="text-[10px]">New</span>
+</a>
+<a class="flex flex-col items-center gap-1 w-full py-2 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 text-on-surface-variant opacity-60" href="#">
+<span class="material-symbols-outlined">video_library</span>
+<span class="text-[10px]">Library</span>
+</a>
+<a class="flex flex-col items-center gap-1 w-full py-2 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 text-on-surface-variant opacity-60" href="#">
+<span class="material-symbols-outlined">trending_up</span>
+<span class="text-[10px]">Trends</span>
+</a>
+</div>
+<div class="mt-auto">
+<a class="flex flex-col items-center gap-1 w-full py-2 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 text-on-surface-variant opacity-60" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px]">Settings</span>
+</a>
+</div>
+</nav>
+<!-- TopNavBar (Shared Component) -->
+<header class="bg-surface/80 backdrop-blur-md text-primary dark:text-primary font-title-lg text-title-lg fixed top-0 right-0 w-[calc(100%-64px)] h-top-bar-height border-b border-white/10 shadow-sm flex justify-between items-center px-margin-desktop ml-rail-width z-40">
+<div class="flex items-center gap-8 h-full">
+<span class="font-display-md text-display-md-mobile text-primary hidden md:block">Drama Studio</span>
+<nav class="hidden md:flex h-full gap-6">
+<a class="h-full flex items-center border-b-2 border-transparent text-on-surface-variant hover:text-primary-container transition-colors opacity-80 hover:opacity-100" href="#">Series</a>
+<a class="h-full flex items-center border-b-2 border-primary text-primary font-bold" href="#">Episode</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<!-- SpendPill (Cost tracking) -->
+<div class="flex items-center bg-[#E5484D]/10 text-[#E5484D] px-3 py-1.5 rounded-full border border-[#E5484D]/20 gap-1.5">
+<span class="material-symbols-outlined text-[16px]">toll</span>
+<span class="font-tabular-nums text-tabular-nums">142.50</span>
+</div>
+<div class="px-2 py-1 bg-surface-container-high rounded text-sm font-medium text-on-surface border border-white/5">
+                Director Mode
+            </div>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 ml-[64px] mt-[56px] p-margin-mobile md:p-margin-desktop overflow-y-auto h-[calc(100vh-56px)]">
+<div class="max-w-[1440px] mx-auto">
+<!-- Page Header -->
+<div class="mb-8 glass-panel p-6 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.5)]">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+<div>
+<h1 class="font-display-lg text-display-lg text-on-surface mb-2 tracking-tight">
+                            Generating: 'Neon Shadows' Ep. 1
+                        </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">movie_edit</span>
+                            Engine Status: Rendering 8 Shots...
+                        </p>
+</div>
+<button class="flex items-center gap-2 bg-surface-container-highest px-4 py-2 rounded-lg hover:bg-surface-bright transition-colors border border-white/10 text-on-surface font-title-lg text-title-lg">
+<span class="material-symbols-outlined">pause_circle</span>
+                        Pause Generation
+                    </button>
+</div>
+<!-- Global Progress Bar -->
+<div class="space-y-2">
+<div class="flex justify-between text-sm font-medium">
+<span class="text-secondary">Overall Progress</span>
+<span class="text-secondary font-tabular-nums">62%</span>
+</div>
+<div class="h-3 bg-surface-container-lowest rounded-full overflow-hidden border border-white/5 relative shadow-inner">
+<div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGc+PHBhdGggZD0iTTUgMGwzNSA0MFEwIDQwIDAgNDBMMCAzNVEzNSA1IDM1IDVMNSAwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiLz48L2c+PC9zdmc+')] opacity-20"></div>
+<div class="h-full bg-secondary shadow-[0_0_10px_rgba(208,188,255,0.5)] rounded-full transition-all duration-500 ease-out relative" style="width: 62%;">
+<div class="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent"></div>
+</div>
+</div>
+<p class="text-xs text-on-surface-variant flex justify-end gap-4 mt-2">
+<span>Est. Time Remaining: <span class="font-tabular-nums text-on-surface">04:12</span></span>
+</p>
+</div>
+</div>
+<!-- Generation List -->
+<div class="space-y-4">
+<!-- Row 1: Done -->
+<div class="glass-panel rounded-xl p-4 flex flex-col md:flex-row items-center gap-6 hover:bg-[#1C1C25] transition-colors border border-transparent hover:border-white/5 group">
+<div class="relative w-[72px] h-[128px] rounded-md overflow-hidden bg-surface-container flex-shrink-0 shadow-lg border border-white/10">
+<img class="w-full h-full object-cover" data-alt="A cinematic, low-angle establishing shot of a neon-lit cyberpunk alleyway. Rain slicked cobblestones reflect vivid pink and cyan neon signs. Dark, moody, high-contrast Noir lighting with deep shadows. A lone figure stands distant." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2lVaxaSTzeUdjb3t0y1SWjHITsm26RA916P8UbRci8I8LT_sZj-Tt4XVY923f_-P8DsR9Knk6WejKY_yrowSOwScVypJagFnRroRYmhWguhQRk9VRKy1gHN2x7Mulj_tACeQEIgVDVsS-FRVb748bhnPWZSwF6wVZf8BmjqdA_AYZvXHTGNDY1pFMKMPp6CF-B0_1ddt6qxPteF15yq7JaIFvq_MbIrHyPrSzDw4lP-XoK_Ex22WBJVBCgYjgT42TYPorxvBM4Kte"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-white text-[20px]">zoom_in</span>
+</div>
+</div>
+<div class="flex-1 w-full space-y-3">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Shot #1: Opening Wide</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Camera: Low Angle Tracking / Lighting: Neon Ambient</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="px-3 py-1 bg-primary/10 text-primary rounded text-xs font-bold border border-primary/20 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                    Done
+                                </div>
+<div class="flex items-center bg-[#E5484D]/10 text-[#E5484D] px-2 py-1 rounded text-xs border border-[#E5484D]/20 gap-1 opacity-70">
+<span class="material-symbols-outlined text-[14px]">toll</span>
+<span class="font-tabular-nums">15.00</span>
+</div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] text-on-surface-variant uppercase tracking-wider">
+<span>Animation Phase</span>
+<span>100%</span>
+</div>
+<div class="h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-primary/50 w-full"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 2: Animating -->
+<div class="glass-panel rounded-xl p-4 flex flex-col md:flex-row items-center gap-6 bg-[#1C1C25] border-l-4 border-l-secondary border-y border-r border-white/5 shadow-[0_0_15px_rgba(208,188,255,0.05)] relative overflow-hidden">
+<div class="absolute inset-0 bg-secondary/5 opacity-20 pointer-events-none z-0"></div>
+<div class="relative w-[72px] h-[128px] rounded-md overflow-hidden flex-shrink-0 shadow-lg border border-secondary/30 z-10">
+<img class="w-full h-full object-cover blur-[2px] scale-105" data-alt="A close-up portrait of a weary detective in a cyberpunk setting. Half his face is illuminated by a harsh magenta neon light, the other half in deep shadow. Rain hits his fedora. Gritty, cinematic noir mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBI3BpTS5ZQ4XcSBo7ThVhUVZ03kjy9vUzrVzNXJyiCHCIo1XBeKW1ycTC0M9yzq6HLyhyI70HsiJ0BTvuEmaWYXzpUDxqj79gHkkUf2_82q3DC227mMjWC7zq679OIt0l9PvoSJnGET2BSbalFRw_ZlOtiJa5p7_85jg4eIuFwNTCFbRE_elGFSLc5JrjXwHZW3wxWIjZcLUUEj6XEQ-8AeEF2igurYstzrh6Z5B9jCVK47jrp1y6Pap-6SIQW8kYjD7p3Qg_71rRV"/>
+<div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary animate-spin text-[32px]">sync</span>
+</div>
+</div>
+<div class="flex-1 w-full space-y-3 z-10">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Shot #2: Detective CU</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Camera: Static Close-Up / Focus: Eye Catchlight</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="px-3 py-1 bg-secondary/20 text-secondary rounded text-xs font-bold border border-secondary/30 flex items-center gap-1 animate-pulse">
+<span class="material-symbols-outlined text-[14px]">movie</span>
+                                    Animating
+                                </div>
+<div class="flex items-center bg-[#E5484D]/10 text-[#E5484D] px-2 py-1 rounded text-xs border border-[#E5484D]/20 gap-1 opacity-70">
+<span class="material-symbols-outlined text-[14px]">toll</span>
+<span class="font-tabular-nums">12.50</span>
+</div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] text-secondary uppercase tracking-wider">
+<span>Rendering Frames...</span>
+<span class="font-tabular-nums">45%</span>
+</div>
+<div class="h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-secondary shadow-[0_0_8px_rgba(208,188,255,0.8)] relative" style="width: 45%;">
+<div class="absolute right-0 top-0 bottom-0 w-4 bg-white/50 blur-[2px]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 3: Skipped (Warning) -->
+<div class="glass-panel rounded-xl p-4 flex flex-col md:flex-row items-center gap-6 border-l-4 border-l-primary-container border-y border-r border-white/5 shadow-sm bg-[#1C1C25]/50">
+<div class="relative w-[72px] h-[128px] rounded-md overflow-hidden bg-surface-container flex-shrink-0 shadow-lg border border-white/10 flex items-center justify-center grayscale opacity-50">
+<span class="material-symbols-outlined text-surface-bright text-[32px]">image_not_supported</span>
+</div>
+<div class="flex-1 w-full space-y-3 opacity-80">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface line-through decoration-white/30">Shot #3: Alley Action</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Camera: Handheld Follow / Subject: Thug</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="px-3 py-1 bg-primary-container/20 text-primary-container rounded text-xs font-bold border border-primary-container/30 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                                    Skipped
+                                </div>
+<div class="flex items-center bg-[#E5484D]/5 text-[#E5484D]/50 px-2 py-1 rounded text-xs border border-[#E5484D]/10 gap-1">
+<span class="material-symbols-outlined text-[14px]">toll</span>
+<span class="font-tabular-nums">0.00</span>
+</div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] text-primary-container uppercase tracking-wider">
+<span>Reason: Transient Error - Subject Out of Bounds</span>
+<span>Retry Suggested</span>
+</div>
+<div class="h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container/30 w-full relative overflow-hidden">
+<div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTAgMTBMMTAgME0tNSAxMEwxMCA1TTAgNUwxMC01IiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4yKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9zdmc+')]"></div>
+</div>
+</div>
+</div>
+<div class="flex justify-end">
+<button class="text-xs text-on-surface hover:text-white flex items-center gap-1 py-1 px-2 rounded hover:bg-surface-bright transition-colors">
+<span class="material-symbols-outlined text-[14px]">refresh</span> Retry Shot
+                            </button>
+</div>
+</div>
+</div>
+<!-- Row 4-8: Queued -->
+<!-- Rendered as a compact group to save space -->
+<div class="space-y-2 mt-4 opacity-70">
+<h4 class="text-sm text-on-surface-variant font-medium px-2 py-1">Queued Pipeline</h4>
+<!-- Queue Item Template -->
+<div class="glass-panel rounded-lg p-3 flex items-center gap-4 hover:opacity-100 transition-opacity border border-white/5">
+<div class="w-[36px] h-[64px] rounded bg-surface-container shimmer flex-shrink-0 border border-white/5"></div>
+<div class="flex-1 flex justify-between items-center">
+<div>
+<h3 class="font-title-lg text-[16px] text-on-surface">Shot #4: The Drop</h3>
+<p class="text-xs text-on-surface-variant">Over-the-shoulder / Tension</p>
+</div>
+<div class="px-2 py-1 bg-surface-bright rounded text-[10px] font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+                                Queued
+                            </div>
+</div>
+</div>
+<div class="glass-panel rounded-lg p-3 flex items-center gap-4 hover:opacity-100 transition-opacity border border-white/5">
+<div class="w-[36px] h-[64px] rounded bg-surface-container shimmer flex-shrink-0 border border-white/5"></div>
+<div class="flex-1 flex justify-between items-center">
+<div>
+<h3 class="font-title-lg text-[16px] text-on-surface">Shot #5: Briefcase Opens</h3>
+<p class="text-xs text-on-surface-variant">Insert / Glowing MacGuffin</p>
+</div>
+<div class="px-2 py-1 bg-surface-bright rounded text-[10px] font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+                                Queued
+                            </div>
+</div>
+</div>
+<div class="glass-panel rounded-lg p-3 flex items-center gap-4 hover:opacity-100 transition-opacity border border-white/5">
+<div class="w-[36px] h-[64px] rounded bg-surface-container shimmer flex-shrink-0 border border-white/5"></div>
+<div class="flex-1 flex justify-between items-center">
+<div>
+<h3 class="font-title-lg text-[16px] text-on-surface italic text-on-surface-variant">3 more shots queued...</h3>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="h-32"></div> <!-- Spacer for scrolling -->
+</div>
+</main>
+</body></html>
