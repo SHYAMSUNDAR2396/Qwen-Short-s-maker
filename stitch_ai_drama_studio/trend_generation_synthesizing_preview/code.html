@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Noir Studio | Trend Generation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700;800&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(21, 21, 28, 0.7);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .violet-glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.15);
+        }
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite linear;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .grain-overlay {
+            position: absolute;
+            inset: 0;
+            opacity: 0.05;
+            pointer-events: none;
+            background-image: url("https://www.transparenttextures.com/patterns/stardust.png");
+        }
+        .pulse-dna {
+            animation: pulse-slow 3s infinite ease-in-out;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 0.4; transform: scale(0.98); }
+            50% { opacity: 0.8; transform: scale(1.02); }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#410006",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "secondary-fixed": "#e9ddff",
+                        "primary-container": "#f0a93b",
+                        "on-secondary-container": "#c4abff",
+                        "outline-variant": "#514535",
+                        "primary-fixed-dim": "#ffb952",
+                        "surface-container-lowest": "#0c0e10",
+                        "on-primary-container": "#644000",
+                        "primary-fixed": "#ffddb4",
+                        "surface": "#111415",
+                        "on-tertiary-container": "#94041b",
+                        "inverse-on-surface": "#2f3132",
+                        "surface-dim": "#111415",
+                        "on-primary": "#452b00",
+                        "surface-container": "#1e2021",
+                        "surface-bright": "#37393b",
+                        "on-tertiary": "#68000f",
+                        "tertiary-fixed-dim": "#ffb3b0",
+                        "on-surface-variant": "#d6c4af",
+                        "surface-container-highest": "#333537",
+                        "tertiary-fixed": "#ffdad8",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "secondary": "#d0bcff",
+                        "on-error": "#690005",
+                        "on-primary-fixed-variant": "#633f00",
+                        "on-surface": "#e2e2e4",
+                        "surface-container-high": "#282a2c",
+                        "surface-variant": "#333537",
+                        "error": "#ffb4ab",
+                        "secondary-container": "#571bc1",
+                        "primary": "#ffc981",
+                        "surface-container-low": "#1a1c1d",
+                        "on-background": "#e2e2e4",
+                        "surface-tint": "#ffb952",
+                        "outline": "#9e8e7c",
+                        "background": "#111415",
+                        "tertiary": "#ffc4c2",
+                        "tertiary-container": "#ff9c99",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#92011a",
+                        "on-secondary-fixed": "#23005c",
+                        "on-secondary": "#3c0091",
+                        "inverse-surface": "#e2e2e4",
+                        "inverse-primary": "#825500",
+                        "on-primary-fixed": "#291800",
+                        "error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-gap": "8px",
+                        "rail-width": "64px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "top-bar-height": "56px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Inter"],
+                        "tabular-nums": ["Inter"],
+                        "display-lg": ["Playfair Display"],
+                        "title-lg": ["Inter"],
+                        "display-md": ["Playfair Display"],
+                        "display-md-mobile": ["Playfair Display"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "tabular-nums": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "display-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "display-md-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-lg selection:bg-primary/30 overflow-hidden" data-design-system="{{DATA:DESIGN_SYSTEM:DESIGN_SYSTEM_1}}">
+<!-- Global Layout Wrapper -->
+<div class="flex h-screen w-full">
+<!-- SideNavBar -->
+<aside class="flex flex-col items-center py-gutter w-rail-width h-screen bg-surface-container border-r border-white/10 shadow-sm z-50 fixed left-0 top-0">
+<div class="mb-12">
+<span class="font-display-md text-display-md font-bold text-primary">N</span>
+</div>
+<nav class="flex flex-col space-y-8 items-center flex-1">
+<button class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface p-2 rounded-lg transition-all duration-300" title="Dashboard">
+<span class="material-symbols-outlined">dashboard</span>
+</button>
+<button class="text-primary border-r-2 border-primary p-2 rounded-lg transition-all duration-300" title="Trends">
+<span class="material-symbols-outlined">trending_up</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface p-2 rounded-lg transition-all duration-300" title="New">
+<span class="material-symbols-outlined">add_box</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface p-2 rounded-lg transition-all duration-300" title="Library">
+<span class="material-symbols-outlined">video_library</span>
+</button>
+</nav>
+<div class="mt-auto flex flex-col items-center space-y-6">
+<button class="text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface p-2 rounded-lg transition-all duration-300">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary/20">
+<img alt="User Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfQFJ48PuLGNpGcZC82guIWyIP1fCTpbbbxGMD3BkRppE7red-he2VOi4cxA-cwVWAiMMx_9cgkLx35i1Rbg0srkPokyKC6OqkO6ItOQY-Xip4nWQBdwxr3SCM0xq-FDL23KqjuNh8wQk2uBudsmJyNJVYDStQoyJtYM3ASqdzVa15vyVEcllxqNVv1x0df7ERWnadPL1Wz-xochfy7xzx_hzJX48hXR6WdAWvvQKrSWAdrFfScVhhHyGvA-dX_Dry5arC6qQQdD-9"/>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 ml-rail-width flex flex-col h-screen relative">
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-rail-width h-top-bar-height flex justify-between items-center px-margin-desktop bg-surface-dim/80 backdrop-blur-md border-b border-white/10 z-40">
+<div class="flex items-center space-x-6">
+<h1 class="font-display-md-mobile text-display-md-mobile text-primary font-bold">Noir Studio</h1>
+<div class="h-4 w-px bg-white/10"></div>
+<nav class="hidden md:flex space-x-4">
+<a class="font-title-lg text-title-lg text-on-surface font-bold hover:text-primary transition-colors" href="#">Series</a>
+<a class="font-title-lg text-title-lg text-on-surface-variant hover:text-primary transition-colors" href="#">Character</a>
+</nav>
+</div>
+<div class="flex items-center space-x-4">
+<div class="bg-error-container/20 text-error px-3 py-1 rounded-full flex items-center space-x-2 border border-error/20">
+<span class="font-tabular-nums text-tabular-nums font-bold">1,250</span>
+<span class="material-symbols-outlined text-[14px]">monetization_on</span>
+</div>
+<button class="bg-primary text-on-primary font-label-caps text-label-caps px-4 py-2 rounded-lg hover:brightness-110 active:scale-95 transition-all">
+                    Director Mode
+                </button>
+<div class="flex items-center space-x-2 text-on-surface-variant">
+<span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">notifications</span>
+</div>
+</div>
+</header>
+<!-- Main Content (Trend Generation Layout) -->
+<main class="mt-top-bar-height p-margin-desktop grid grid-cols-12 gap-gutter h-[calc(100vh-theme(spacing.top-bar-height))] overflow-y-auto">
+<!-- Sidebar Filters (Left - 3 cols) -->
+<div class="col-span-3 space-y-gutter">
+<div class="bg-surface-container p-6 rounded-xl border border-white/5">
+<h3 class="font-title-lg text-title-lg text-on-surface mb-6">Trend Controls</h3>
+<div class="space-y-6">
+<div>
+<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">Algorithm Intensity</label>
+<input class="w-full accent-primary bg-surface-container-highest rounded-lg h-2" max="100" min="0" type="range" value="75"/>
+</div>
+<div>
+<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">Visual Fidelity</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="px-3 py-2 bg-primary/10 border border-primary/30 text-primary rounded-lg text-body-sm font-medium">Hyper-Real</button>
+<button class="px-3 py-2 bg-surface-container-highest text-on-surface-variant rounded-lg text-body-sm hover:bg-surface-container-high transition-colors">Abstract</button>
+</div>
+</div>
+<div>
+<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">Neural Seeds</label>
+<div class="flex flex-wrap gap-2">
+<span class="px-2 py-1 bg-surface-container-highest text-on-surface-variant rounded text-[10px] uppercase font-bold tracking-wider">Atmospheric</span>
+<span class="px-2 py-1 bg-surface-container-highest text-on-surface-variant rounded text-[10px] uppercase font-bold tracking-wider">Cinematic</span>
+<span class="px-2 py-1 bg-surface-container-highest text-on-surface-variant rounded text-[10px] uppercase font-bold tracking-wider">Cyber</span>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container p-6 rounded-xl border border-white/5">
+<h4 class="font-label-caps text-label-caps text-on-surface mb-4">Prompt History</h4>
+<div class="space-y-3">
+<div class="p-3 bg-surface-container-low rounded-lg border border-white/5 cursor-pointer hover:border-primary/30 transition-all">
+<p class="text-body-sm text-on-surface-variant line-clamp-2">Neon-lit rainy streets of 2088 Neo-Tokyo with deep amber highlights...</p>
+</div>
+<div class="p-3 bg-surface-container-low rounded-lg border border-white/5 cursor-pointer hover:border-primary/30 transition-all opacity-60">
+<p class="text-body-sm text-on-surface-variant line-clamp-2">Minimalist monochrome architectural study in the style of Tarkovsky...</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Synthesis & Preview (Right - 9 cols) -->
+<div class="col-span-9 flex flex-col space-y-gutter">
+<!-- Prompt Input -->
+<div class="bg-surface-container p-6 rounded-xl border border-white/5 relative overflow-hidden">
+<div class="grain-overlay"></div>
+<label class="block font-label-caps text-label-caps text-primary mb-3">Neural Prompt Interface</label>
+<textarea class="w-full bg-surface-container-lowest border border-white/10 rounded-xl p-4 text-body-lg text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary/50 focus:border-primary/50 outline-none min-h-[120px] transition-all" placeholder="Describe the cinematic trend... (e.g., 'A descent into a digital abyss with fractals morphing into organic neural paths')"></textarea>
+<div class="flex justify-end mt-4">
+<button class="bg-primary text-on-primary font-title-lg px-8 py-3 rounded-lg flex items-center space-x-3 hover:shadow-lg hover:shadow-primary/20 transition-all active:scale-95">
+<span>Synthesize Trend</span>
+<span class="material-symbols-outlined">bolt</span>
+</button>
+</div>
+</div>
+<!-- Generation Preview Grid -->
+<div class="flex-1 grid grid-cols-2 gap-gutter overflow-y-auto pr-2 custom-scrollbar">
+<!-- Synthesizing Card (Targeted for Edit) -->
+<div class="relative bg-surface-container-lowest rounded-xl border border-primary/20 aspect-video flex flex-col items-center justify-center overflow-hidden group">
+<!-- High-fidelity neural shader -->
+<!-- STITCH_SHADER_START:ANIMATION_16 class="absolute inset-0 w-full h-full rounded-xl" -->
+<div class="absolute inset-0 w-full h-full rounded-xl" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_16" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_16');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+varying vec2 v_texCoord;
+
+float noise(vec2 p) {
+    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec3 color1 = vec3(0.07, 0.08, 0.08); // Surface
+    vec3 color2 = vec3(0.94, 0.66, 0.23); // Primary (f0a93b)
+    vec3 color3 = vec3(0.6, 0.4, 1.0);    // Tertiary / Neural Violet
+    
+    float t = u_time * 0.5;
+    
+    // Wave patterns
+    float w1 = sin(uv.x * 10.0 + t) * 0.5 + 0.5;
+    float w2 = sin(uv.y * 8.0 - t * 1.3) * 0.5 + 0.5;
+    float w3 = sin((uv.x + uv.y) * 5.0 + t * 0.7) * 0.5 + 0.5;
+    
+    float strength = w1 * w2 * w3;
+    
+    // Mix colors based on waves
+    vec3 finalColor = mix(color1, color2, strength * 0.4);
+    finalColor = mix(finalColor, color3, pow(strength, 3.0) * 0.6);
+    
+    // Add pulsing highlights
+    float pulse = sin(u_time * 2.0) * 0.5 + 0.5;
+    finalColor += color2 * (pow(strength, 5.0) * pulse);
+    
+    // Vignette
+    float dist = distance(uv, vec2(0.5));
+    finalColor *= smoothstep(0.8, 0.2, dist);
+    
+    gl_FragColor = vec4(finalColor, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_16 -->
+<!-- Overlay with Glassmorphism -->
+<div class="absolute inset-0 flex flex-col items-center justify-center z-10 glass-panel bg-surface-dim/40 backdrop-blur-sm">
+<div class="flex flex-col items-center space-y-6">
+<!-- Progress Indicator -->
+<div class="relative w-16 h-16">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-white/10" cx="32" cy="32" fill="transparent" r="28" stroke="currentColor" stroke-width="3"></circle>
+<circle class="text-primary pulse-dna" cx="32" cy="32" fill="transparent" r="28" stroke="currentColor" stroke-dasharray="175" stroke-dashoffset="40" stroke-width="3"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="text-tabular-nums text-label-caps font-bold text-primary">72%</span>
+</div>
+</div>
+<div class="text-center">
+<h4 class="font-display-md-mobile text-on-surface mb-1">Synthesizing Trend...</h4>
+<p class="text-body-sm text-on-surface-variant font-medium tracking-wide italic">Mapping neural latent space</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Static Result Example (For Contrast) -->
+<div class="relative bg-surface-container-lowest rounded-xl border border-white/5 aspect-video overflow-hidden group cursor-zoom-in">
+<img alt="Generated Trend Preview" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLY31aJRFg5c75t5EqA6CDRCHvKvAdTnYkwLbbzfdzsozYC_Ap-NXoVlb2ZsSSk0c4e-o96JTt5sx8qaS_MKCbegyLWILNxBt4ne7bsLBEKzfyfpqLOFE_jbLi9gaKiiHhX13Qepq5DN3nezZC9hbvTi_FKokrOf93BPAbDBLvPhFbkP9JPLhiEM_CpwyvYNEmGrPzr547FA8ZX9LcrD3Z7fDYqpYu_5RSoaoiGca0qon-_gpigNLkf5xfvy3-y2hfMCzcp32oTT_U"/>
+<div class="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
+<div class="flex justify-between items-end">
+<div>
+<span class="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded">Iteration #04</span>
+<p class="text-body-sm text-white mt-1 font-medium">Gilded Decay Concept</p>
+</div>
+<div class="flex space-x-2">
+<button class="p-2 bg-white/10 hover:bg-white/20 rounded-full backdrop-blur-md transition-colors">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</button>
+<button class="p-2 bg-white/10 hover:bg-white/20 rounded-full backdrop-blur-md transition-colors">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+<style>
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.02);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(240, 169, 59, 0.3);
+        border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(240, 169, 59, 0.5);
+    }
+</style>
+<!-- Placeholder for WebGL Component script (Standard for these UI packages) -->
+<script>
+    // Hypothetical custom element registration for the shader
+    if (!customElements.get('webgl-shader')) {
+        customElements.define('webgl-shader', class extends HTMLElement {
+            connectedCallback() {
+                // Implementation for rendering GLSL from the data store would go here
+                console.log('Shader component connected:', this.getAttribute('src'));
+            }
+        });
+    }
+</script>
+</body></html>

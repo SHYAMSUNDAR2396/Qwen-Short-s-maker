@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dashboard - Drama Studio</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#e9ddff",
+                        "on-secondary-container": "#c4abff",
+                        "primary": "#ffc981",
+                        "on-tertiary": "#68000f",
+                        "on-primary-fixed-variant": "#633f00",
+                        "surface-variant": "#333537",
+                        "surface-dim": "#111415",
+                        "outline": "#9e8e7c",
+                        "on-surface-variant": "#d6c4af",
+                        "on-primary": "#452b00",
+                        "surface-tint": "#ffb952",
+                        "on-error-container": "#ffdad6",
+                        "inverse-primary": "#825500",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed": "#23005c",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "tertiary-container": "#ff9c99",
+                        "outline-variant": "#514535",
+                        "on-background": "#e2e2e4",
+                        "secondary-container": "#571bc1",
+                        "on-secondary": "#3c0091",
+                        "surface": "#111415",
+                        "tertiary-fixed-dim": "#ffb3b0",
+                        "surface-container-highest": "#333537",
+                        "surface-container": "#1e2021",
+                        "surface-container-high": "#282a2c",
+                        "primary-fixed": "#ffddb4",
+                        "on-tertiary-fixed-variant": "#92011a",
+                        "surface-container-low": "#1a1c1d",
+                        "primary-container": "#f0a93b",
+                        "on-error": "#690005",
+                        "on-tertiary-container": "#94041b",
+                        "error": "#ffb4ab",
+                        "surface-bright": "#37393b",
+                        "inverse-on-surface": "#2f3132",
+                        "secondary": "#d0bcff",
+                        "primary-fixed-dim": "#ffb952",
+                        "on-surface": "#e2e2e4",
+                        "tertiary-fixed": "#ffdad8",
+                        "background": "#111415",
+                        "on-primary-container": "#644000",
+                        "tertiary": "#ffc4c2",
+                        "inverse-surface": "#e2e2e4",
+                        "on-tertiary-fixed": "#410006",
+                        "on-primary-fixed": "#291800",
+                        "surface-container-lowest": "#0c0e10"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "top-bar-height": "56px",
+                        "gutter": "16px",
+                        "stack-gap": "8px",
+                        "rail-width": "64px",
+                        "margin-desktop": "32px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Playfair Display"],
+                        "body-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "display-md": ["Playfair Display"],
+                        "title-lg": ["Inter"],
+                        "display-md-mobile": ["Playfair Display"],
+                        "label-caps": ["Inter"],
+                        "tabular-nums": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "display-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "display-md-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "tabular-nums": ["14px", { "lineHeight": "20px", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .film-grain {
+            position: relative;
+        }
+        .film-grain::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 10;
+        }
+        .cinematic-rim-light {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.8);
+        }
+        .fanned-stack-1 { transform: rotate(-6deg) translateX(-15px) scale(0.9); opacity: 0.6; z-index: 1; }
+        .fanned-stack-2 { transform: rotate(6deg) translateX(15px) scale(0.9); opacity: 0.6; z-index: 2; }
+        .fanned-stack-3 { transform: rotate(0) translateX(0) scale(1); z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+        .card-hover:hover .fanned-stack-1 { transform: rotate(-10deg) translateX(-25px) scale(0.95); opacity: 0.8; }
+        .card-hover:hover .fanned-stack-2 { transform: rotate(10deg) translateX(25px) scale(0.95); opacity: 0.8; }
+        .card-hover:hover .fanned-stack-3 { transform: scale(1.05); }
+        .fanned-transition { transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-lg min-h-screen">
+<!-- SideNavBar -->
+<nav class="bg-surface-container-lowest dark:bg-surface-container-lowest border-r border-white/10 fixed left-0 top-0 h-full w-[64px] hidden md:flex flex-col items-center py-gutter z-50">
+<div class="mb-8 flex flex-col items-center">
+<span class="material-symbols-outlined font-display-md text-display-md text-primary" data-weight="fill" style="font-variation-settings: 'FILL' 1;">movie</span>
+</div>
+<div class="flex flex-col gap-8 w-full">
+<!-- Active: Dashboard -->
+<button class="flex flex-col items-center justify-center w-full text-primary border-r-2 border-primary py-2 scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined mb-1">dashboard</span>
+<span class="font-label-caps text-label-caps hidden">Dashboard</span>
+</button>
+<!-- Inactive -->
+<button class="flex flex-col items-center justify-center w-full text-on-surface-variant hover:text-primary transition-colors py-2 scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined mb-1">add_box</span>
+<span class="font-label-caps text-label-caps hidden">New</span>
+</button>
+<button class="flex flex-col items-center justify-center w-full text-on-surface-variant hover:text-primary transition-colors py-2 scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined mb-1">video_library</span>
+<span class="font-label-caps text-label-caps hidden">Library</span>
+</button>
+<button class="flex flex-col items-center justify-center w-full text-on-surface-variant hover:text-primary transition-colors py-2 scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined mb-1">trending_up</span>
+<span class="font-label-caps text-label-caps hidden">Trends</span>
+</button>
+<div class="mt-auto pt-8 border-t border-white/10 w-8 mx-auto flex flex-col items-center">
+<button class="flex flex-col items-center justify-center w-full text-on-surface-variant hover:text-primary transition-colors py-2 scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined mb-1">settings</span>
+<span class="font-label-caps text-label-caps hidden">Settings</span>
+</button>
+</div>
+</div>
+</nav>
+<!-- BottomNavBar (Mobile) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-surface-container-lowest border-t border-white/10 z-50 flex justify-around items-center h-[72px] pb-safe">
+<button class="flex flex-col items-center justify-center w-full text-primary h-full">
+<span class="material-symbols-outlined mb-1">dashboard</span>
+<span class="font-label-caps text-label-caps">Dashboard</span>
+</button>
+<button class="flex flex-col items-center justify-center w-full text-on-surface-variant h-full">
+<span class="material-symbols-outlined mb-1">video_library</span>
+<span class="font-label-caps text-label-caps">Library</span>
+</button>
+<button class="flex flex-col items-center justify-center w-full text-on-surface-variant h-full">
+<span class="material-symbols-outlined mb-1">settings</span>
+<span class="font-label-caps text-label-caps">Settings</span>
+</button>
+</nav>
+<!-- TopNavBar -->
+<header class="bg-surface dark:bg-surface-dim border-b border-white/10 shadow-sm fixed top-0 right-0 w-full md:w-[calc(100%-64px)] h-top-bar-height flex justify-between items-center px-margin-desktop z-40">
+<div class="flex items-center gap-6 h-full">
+<!-- Active Tab: Series -->
+<button class="text-on-surface font-bold h-full border-b-2 border-primary px-2 flex items-center hover:bg-surface-container-high transition-all">Series</button>
+<button class="text-on-surface-variant h-full border-b-2 border-transparent px-2 flex items-center hover:bg-surface-container-high transition-all">Episode</button>
+</div>
+<div class="flex items-center gap-4">
+<!-- Spend Pill -->
+<div class="bg-[#2a1315] text-[#ffb4ab] px-3 py-1 rounded-full flex items-center gap-2 border border-[#93000a]">
+<span class="material-symbols-outlined text-[16px]">monetization_on</span>
+<span class="font-tabular-nums text-tabular-nums tracking-wider">$142.50</span>
+</div>
+<button class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full transition-all flex items-center justify-center">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+</button>
+<button class="bg-primary-container text-on-primary-container font-label-caps text-label-caps px-4 py-2 rounded-full uppercase tracking-wider hover:opacity-80 transition-all font-bold">Create</button>
+<div class="w-8 h-8 rounded-full bg-surface-container overflow-hidden border border-outline-variant">
+<img alt="User Avatar" class="w-full h-full object-cover" data-alt="A cinematic portrait of a professional film editor, intense gaze, dramatically lit in a dark studio setting with neon blue rim light, highly detailed 8k cinematic photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKwdxNkzPMcG65iOSV5DneC_mZIOR_WYFbnpPXue_EZ51j1dHjtYci9BneEpISgSC7sl1mBL0KdVlWdDX16ETbnhVrpvw62Sk6hk9QJtuq3X7S8lge3EjXDvKHa7iHzmu9CP3hvN_AFKL1Yi3ZPi9hnAeAOoPMZw8Xi_cDzpqIPRc-SasR0d82N1WFyAIAzYiRASujDrYCr5-YyFTuIQGs_hWIzwZQxMZoTdNs_ZHgwJiQc-Pr2dpqO2UBovZQe-Jnv-ntBY-qSJDh"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-top-bar-height md:pl-rail-width pb-[80px] md:pb-0 min-h-screen">
+<div class="max-w-[1440px] mx-auto p-margin-mobile md:p-margin-desktop">
+<div class="flex justify-between items-end mb-8">
+<div>
+<h1 class="font-display-md text-display-md md:font-display-lg md:text-display-lg text-on-surface mb-2">My Series</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Manage and produce your ongoing narrative projects.</p>
+</div>
+<div class="flex bg-surface-container-lowest rounded-lg p-1 border border-outline-variant">
+<button class="px-4 py-1.5 bg-surface rounded text-on-surface font-label-caps text-label-caps shadow-sm">Grid</button>
+<button class="px-4 py-1.5 text-on-surface-variant rounded hover:text-on-surface font-label-caps text-label-caps transition-colors">List</button>
+</div>
+</div>
+<!-- Series Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+<!-- Action Card: New Series -->
+<button class="group flex flex-col items-center justify-center aspect-[3/4] bg-surface-container hover:bg-surface-container-high transition-colors rounded-xl cinematic-rim-light film-grain overflow-hidden border border-white/5 border-dashed relative">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+<div class="relative z-10 flex flex-col items-center gap-4">
+<div class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform group-hover:border-primary/50 shadow-[0_0_20px_rgba(255,201,129,0.1)]">
+<span class="material-symbols-outlined text-[32px] text-primary">add</span>
+</div>
+<span class="font-display-md-mobile text-display-md-mobile text-on-surface">New Series</span>
+</div>
+</button>
+<!-- Series Card 1 -->
+<div class="bg-surface rounded-xl p-4 cinematic-rim-light flex flex-col gap-4 border border-white/5 card-hover group cursor-pointer relative overflow-hidden">
+<!-- Ambient glow behind cards -->
+<div class="absolute -top-20 -right-20 w-40 h-40 bg-secondary/10 rounded-full blur-[50px] pointer-events-none"></div>
+<!-- Fanned Poster Stack (9:16 aspect ratio) -->
+<div class="relative w-full aspect-[3/4] mb-4 flex items-center justify-center">
+<!-- Left Card -->
+<div class="absolute w-[65%] aspect-[9/16] bg-surface-container-high rounded-lg overflow-hidden border border-white/10 fanned-stack-1 fanned-transition shadow-lg">
+<img class="w-full h-full object-cover" data-alt="A moody cinematic movie poster background featuring a dark, rain-slicked cyberpunk street at night, neon reflections in puddles, dramatic shadows, noir lighting, 8k resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDO5o8ZW77bPSV0Hm_OFacXJyV31wZJQXZtnOWV9PKkm4sLJSHURHRNGfix76OD5qhtTOJ112OCpAwE5nxH8FTMnuRB0UJqkcB-rBbq7E5lTMksFOuGyGuqNOARm9mYuvP0PBP6QeeH__D3ORNdPVSQ9rW9piI3pmHQZDeA9j6nhTNOVghEKdaQ40sUSLoBZrIoKJm8ncv2eT1MopSdRBOET9C5xZy2tqWrIXiD9pbbBRd-Uz2vQwLTSXH0X2KbCxf4fD3cwYVT1wYO"/>
+<div class="absolute inset-0 bg-black/40"></div>
+</div>
+<!-- Right Card -->
+<div class="absolute w-[65%] aspect-[9/16] bg-surface-container-high rounded-lg overflow-hidden border border-white/10 fanned-stack-2 fanned-transition shadow-lg">
+<img class="w-full h-full object-cover" data-alt="A moody cinematic movie poster background featuring a silhouette of a detective standing under a solitary streetlamp in thick fog, film noir aesthetic, high contrast black and white with a hint of deep blue, 8k resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCU_Stvcpo6u9Llua7obFweMlEDV0XMsacFcOe9eV4WgtgCST90N-TAMVx9VtwbG7-g-6dZsEv-cIskWQpYk3WZBpXAEniPbZhlkl9L7t7-7b3NEEKKhXyLXr7FbQ-ZjHQUyLl9_csvqdY0C0XRhdQdJZ-i5JIkurPnF9dix8wHspcJMiOHQoyzj1r9-8TdBQbnHLTaeEaKCOWwutV3a6UIcoVZMEOjTKPo2NQxw1e5EE5yP9T1lPlLcRorMZtpmjLmIcibDvg1nnRi"/>
+<div class="absolute inset-0 bg-black/40"></div>
+</div>
+<!-- Center/Main Card -->
+<div class="absolute w-[75%] aspect-[9/16] bg-surface-container-low rounded-lg overflow-hidden border border-white/20 fanned-stack-3 fanned-transition z-10 shadow-xl">
+<img class="w-full h-full object-cover" data-alt="A striking cinematic movie poster featuring a close-up portrait of a distressed woman looking over her shoulder in a dimly lit neon-lit hallway, dramatic chiaroscuro lighting, cinematic color grading, 8k resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuArjma7nCYsRMIFq5JOexo6M6zygmiyUWKM4Qn7-zyYMxs1P3ZbuZIZVC4fMrsOhhy67tC-6B8gfYgsS5sTgEn7KenPYMXXkEvWfznMnSKBEUJQRofRx-nwMw7MzJpGikvRY3U2tzWqWrMdub3r_HJSApQeg-ZVZR_1hqzn8g914VH-GF1TSzq1xdWBl1QXY6So5-ORL5DUpBCK3MsjkjMq09XQf-w8NzVafRmqy4ElkyzQ54Sw0ShWiJLgtNr2grIUMHjCZvcZJEDB"/>
+<div class="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-black via-black/80 to-transparent"></div>
+<div class="absolute bottom-3 left-3 text-white font-label-caps text-label-caps">EP 06</div>
+</div>
+</div>
+<!-- Metadata -->
+<div class="flex flex-col gap-2 relative z-10">
+<div class="flex justify-between items-start">
+<h2 class="font-display-md-mobile text-display-md-mobile text-on-surface line-clamp-1 group-hover:text-primary transition-colors">Neon Shadows</h2>
+<button class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined">more_vert</span></button>
+</div>
+<div class="flex flex-wrap gap-2 items-center">
+<span class="bg-surface-container-highest px-2 py-1 rounded text-on-surface-variant font-label-caps text-[10px] tracking-wider uppercase border border-white/5">Sci-Fi Noir</span>
+<span class="text-on-surface-variant font-body-sm text-[12px]">• 6 Episodes</span>
+</div>
+<div class="mt-2 flex justify-between items-center border-t border-white/5 pt-3">
+<span class="text-outline-variant font-body-sm text-[11px]">Edited 2h ago</span>
+<div class="bg-[#1C1C25] text-primary px-2 py-0.5 rounded flex items-center gap-1 border border-primary/20">
+<span class="font-tabular-nums text-[11px] tracking-wider">$45.00</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Series Card 2 -->
+<div class="bg-surface rounded-xl p-4 cinematic-rim-light flex flex-col gap-4 border border-white/5 card-hover group cursor-pointer relative overflow-hidden">
+<div class="absolute -bottom-20 -left-20 w-40 h-40 bg-tertiary-container/10 rounded-full blur-[50px] pointer-events-none"></div>
+<!-- Fanned Poster Stack -->
+<div class="relative w-full aspect-[3/4] mb-4 flex items-center justify-center">
+<div class="absolute w-[65%] aspect-[9/16] bg-surface-container-high rounded-lg overflow-hidden border border-white/10 fanned-stack-1 fanned-transition shadow-lg">
+<img class="w-full h-full object-cover" data-alt="A dramatic cinematic scene of a sprawling Victorian mansion at dusk, ominous stormy sky, lit by single warm lights in the windows, gothic aesthetic, 8k resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMEJ75Zt5JPtQ4ZVqCjBsv1HDi2d2EFcnsim7Gl1TXEmyZ7k__SyLxMN7Rg-Irao8f2wrrN6CUqV4cnE40B8ugfd9VqKSZcUCQALUGb9F_hYJ5k_EF-Tyf_BrmbYB8NVye-NOH24E---yjRNXA7lc_fEcLfdWeHWHHF-Tjw_VMge-kBoDh-enlBcPz68PN9BhizyOkCjmwQYdBMDaWaD_ifMTVsn2YnvTwH__jStxPjmsv6e_x-SJ1qn5LEUXq-8IOxqMUHi5_viwv"/>
+<div class="absolute inset-0 bg-black/40"></div>
+</div>
+<div class="absolute w-[65%] aspect-[9/16] bg-surface-container-high rounded-lg overflow-hidden border border-white/10 fanned-stack-2 fanned-transition shadow-lg">
+<img class="w-full h-full object-cover" data-alt="A dramatic close up of an antique ornate key resting on a velvet crimson cushion, moody spotlighting, dust motes in the air, cinematic macro photography, 8k resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFknFgBoLr3Bbz76f519deZNmjL-TfO4i8hQIxUCxL_e1r-VBbLc8WmZicwHFf-8Gh1HarFfudeWeZ2w3BtnOjeFbdnk4JWX_PDuNwossy8lwXpDGcSVfv0im86TNPec-kF91pCqnXm6l5jEnQzNVqH7PyJsPwzf3shr7K2EEn1F6VTub-WHCgNoUzvAigCEsu0LIqYNBfFFPr_pPOeP9tfZkQwNC5iGUlPFfod9SSnGhu54h9f2S3hpYYaLZdPlu7KAxgd_GXLHUL"/>
+<div class="absolute inset-0 bg-black/40"></div>
+</div>
+<div class="absolute w-[75%] aspect-[9/16] bg-surface-container-low rounded-lg overflow-hidden border border-white/20 fanned-stack-3 fanned-transition z-10 shadow-xl">
+<img class="w-full h-full object-cover" data-alt="A striking cinematic portrait of a wealthy patriarch in a dimly lit library, smoking a cigar, rim lit by a crackling fireplace, deep shadows, rich mahogany colors, 8k resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBv6PYQQq6PseZWgsWnP77HRspHjQejM8S2-EsXhTCMsEiJb-VHDkxpj89MhoQ6lSAxWwSKx5P-KNjsFG_VoRpuGdPKD2GTyESrMsDkwN7uSYyDkYluOhFYZMi3hehgWi5bjft5P58U_1prRGDOxcAstE_XNcmfRwCUTuIZtgl4kgxL4qbbVQrQl-zHjJdCEaWcIRermpeooyhC3SDiz_odr0N7tZOif512ylMDKCHi_G5ghLj5vNtWwMEr4xqQnmzAoVcSpmtp_xfo"/>
+<div class="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-black via-black/80 to-transparent"></div>
+<div class="absolute bottom-3 left-3 text-white font-label-caps text-label-caps">EP 12</div>
+</div>
+</div>
+<!-- Metadata -->
+<div class="flex flex-col gap-2 relative z-10">
+<div class="flex justify-between items-start">
+<h2 class="font-display-md-mobile text-display-md-mobile text-on-surface line-clamp-1 group-hover:text-primary transition-colors">The Heirloom</h2>
+<button class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined">more_vert</span></button>
+</div>
+<div class="flex flex-wrap gap-2 items-center">
+<span class="bg-surface-container-highest px-2 py-1 rounded text-on-surface-variant font-label-caps text-[10px] tracking-wider uppercase border border-white/5">Drama</span>
+<span class="text-on-surface-variant font-body-sm text-[12px]">• 12 Episodes</span>
+</div>
+<div class="mt-2 flex justify-between items-center border-t border-white/5 pt-3">
+<span class="text-outline-variant font-body-sm text-[11px]">Edited 1d ago</span>
+<div class="bg-[#1C1C25] text-primary px-2 py-0.5 rounded flex items-center gap-1 border border-primary/20">
+<span class="font-tabular-nums text-[11px] tracking-wider">$120.50</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Example Empty State (Hidden by default, uncomment to view) -->
+<!--
+            <div class="w-full h-[614px] flex flex-col items-center justify-center rounded-2xl border border-white/5 cinematic-rim-light film-grain relative overflow-hidden bg-surface-container-lowest mt-8">
+                <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/80 pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col items-center text-center max-w-md p-6">
+                    <div class="w-24 h-24 mb-6 rounded-full bg-surface-container flex items-center justify-center border border-white/10 opacity-80">
+                        <span class="material-symbols-outlined text-[48px] text-on-surface-variant">movie_edit</span>
+                    </div>
+                    <h2 class="font-display-md text-display-md text-on-surface mb-4">Turn a story into a series</h2>
+                    <p class="font-body-lg text-body-lg text-on-surface-variant mb-8">Start your next cinematic journey. Generate episodes, manage cast, and oversee production.</p>
+                    <button class="bg-primary text-[#000000] font-bold px-8 py-4 rounded-full font-label-caps text-[14px] uppercase tracking-wider hover:bg-primary-container transition-colors shadow-[0_0_30px_rgba(255,201,129,0.3)]">Create First Series</button>
+                </div>
+            </div>
+            -->
+</div>
+</main>
+</body></html>

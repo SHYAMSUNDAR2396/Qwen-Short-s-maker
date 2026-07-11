@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Trend Scout | Noir Studio</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            background-color: #0c0e10;
+            color: #e2e2e4;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(21, 21, 28, 0.7);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .scrim-gradient {
+            background: linear-gradient(to top, rgba(11, 11, 15, 0.95) 0%, rgba(11, 11, 15, 0.4) 40%, transparent 100%);
+        }
+        .film-grain::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("https://www.transparenttextures.com/patterns/stardust.png");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #514535;
+            border-radius: 10px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#f0a93b",
+                        "on-secondary": "#3c0091",
+                        "on-error": "#690005",
+                        "secondary-container": "#571bc1",
+                        "on-primary": "#452b00",
+                        "tertiary": "#ffc4c2",
+                        "on-tertiary-fixed-variant": "#92011a",
+                        "inverse-on-surface": "#2f3132",
+                        "surface-dim": "#111415",
+                        "on-primary-container": "#644000",
+                        "background": "#111415",
+                        "error": "#ffb4ab",
+                        "on-tertiary-container": "#94041b",
+                        "on-secondary-container": "#c4abff",
+                        "surface": "#111415",
+                        "outline": "#9e8e7c",
+                        "surface-bright": "#37393b",
+                        "surface-container": "#1e2021",
+                        "surface-container-highest": "#333537",
+                        "on-surface": "#e2e2e4",
+                        "inverse-primary": "#825500",
+                        "on-primary-fixed-variant": "#633f00",
+                        "surface-container-lowest": "#0c0e10",
+                        "on-primary-fixed": "#291800",
+                        "tertiary-container": "#ff9c99",
+                        "secondary": "#d0bcff",
+                        "primary-fixed": "#ffddb4",
+                        "on-background": "#e2e2e4",
+                        "surface-tint": "#ffb952",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "on-secondary-fixed": "#23005c",
+                        "primary": "#ffc981",
+                        "outline-variant": "#514535",
+                        "on-tertiary": "#68000f",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#282a2c",
+                        "tertiary-fixed": "#ffdad8",
+                        "inverse-surface": "#e2e2e4",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "on-surface-variant": "#d6c4af",
+                        "secondary-fixed": "#e9ddff",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-low": "#1a1c1d",
+                        "tertiary-fixed-dim": "#ffb3b0",
+                        "primary-fixed-dim": "#ffb952",
+                        "on-tertiary-fixed": "#410006",
+                        "surface-variant": "#333537"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "rail-width": "64px",
+                        "stack-gap": "8px",
+                        "margin-mobile": "16px",
+                        "top-bar-height": "56px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "tabular-nums": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "title-lg": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "display-md": ["Playfair Display"],
+                        "body-lg": ["Inter"],
+                        "display-md-mobile": ["Playfair Display"],
+                        "display-lg": ["Playfair Display"]
+                    },
+                    "fontSize": {
+                        "tabular-nums": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "display-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "display-md-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="flex overflow-hidden">
+<!-- Predicted SideNavBar (Rail) -->
+<nav class="fixed left-0 top-0 h-full w-rail-width bg-surface-container-lowest dark:bg-surface-container-lowest border-r border-outline-variant/10 flex flex-col items-center py-stack-gap h-full z-50">
+<div class="mb-8 mt-2">
+<span class="material-symbols-outlined text-primary-fixed text-3xl" style="font-variation-settings: 'FILL' 1;">movie_filter</span>
+</div>
+<div class="flex flex-col gap-6 flex-grow">
+<!-- Dashboard -->
+<button class="p-3 text-on-surface-variant dark:text-on-surface-variant hover:text-primary-fixed transition-colors scale-95 duration-200">
+<span class="material-symbols-outlined">dashboard</span>
+</button>
+<!-- New -->
+<button class="p-3 text-on-surface-variant dark:text-on-surface-variant hover:text-primary-fixed transition-colors scale-95 duration-200">
+<span class="material-symbols-outlined">add_circle</span>
+</button>
+<!-- Library -->
+<button class="p-3 text-on-surface-variant dark:text-on-surface-variant hover:text-primary-fixed transition-colors scale-95 duration-200">
+<span class="material-symbols-outlined">auto_stories</span>
+</button>
+<!-- Trends (Active) -->
+<button class="p-3 text-primary dark:text-primary bg-surface-container-highest rounded-lg scale-95 duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+</button>
+<!-- Settings -->
+<button class="p-3 text-on-surface-variant dark:text-on-surface-variant hover:text-primary-fixed transition-colors scale-95 duration-200">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+<div class="mt-auto mb-4 flex flex-col items-center gap-4">
+<button class="p-3 text-on-surface-variant hover:text-primary-fixed transition-colors">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden border border-outline-variant/20">
+<img class="w-full h-full object-cover" data-alt="A portrait of a professional film director in a dark studio, moody lighting with amber accents, high-end cinematic photography, sharp focus, 8k resolution, noir aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvRNk1lygouQQ9BSIlioeD7e3ICVTsNtfMRKrl9L4RvfVPgl9P5MWXtwFl-ppgODsTq6jUGtGjN5xPca9WOBWyxFv0g5wA_X5PlgbQsb6ZU7vqzGC1QtLEnCTlO3mNBqHRNDzj0DdVtQ3jn73T5b8a2Nm0FgYbr8L0cNk-MGctEH0XbYQAjMKugPO7gbNByu7e8fZ4zV5T9rLvsZb6RnAi3cZIfFgrJFjJb3zfBVbgpdIwkpZYNaC6x8VSp3SL0SGJVfn9-LXwv0Ru"/>
+</div>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="ml-rail-width w-full h-screen flex flex-col bg-background">
+<!-- Predicted TopNavBar -->
+<header class="fixed top-0 right-0 w-[calc(100%-64px)] h-top-bar-height bg-surface/80 backdrop-blur-md border-b border-white/10 shadow-sm flex justify-between items-center px-margin-desktop w-full z-40">
+<div class="flex items-center gap-6">
+<span class="font-display-md-mobile text-display-md-mobile text-primary-fixed-dim">Noir Studio</span>
+<nav class="hidden md:flex items-center gap-6 ml-4">
+<span class="text-on-surface-variant font-title-lg text-[14px] flex items-center gap-2">
+                        Trends <span class="material-symbols-outlined text-xs">chevron_right</span> Scout
+                    </span>
+<a class="text-on-surface-variant hover:text-primary-container transition-all duration-300 font-title-lg text-[14px]" href="#">Storyboard</a>
+<a class="text-on-surface-variant hover:text-primary-container transition-all duration-300 font-title-lg text-[14px]" href="#">Player</a>
+<a class="text-on-surface-variant hover:text-primary-container transition-all duration-300 font-title-lg text-[14px]" href="#">Characters</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center bg-surface-container-low rounded-full px-3 py-1 border border-outline-variant/20 gap-2">
+<span class="text-[12px] font-tabular-nums text-primary">1,250</span>
+<span class="text-[10px] font-label-caps text-on-surface-variant">Credits</span>
+</div>
+<button class="bg-primary-fixed text-on-primary-fixed px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-primary transition-all shadow-lg shadow-primary/10">
+                    Director Mode
+                </button>
+</div>
+</header>
+<!-- Body Content -->
+<div class="mt-top-bar-height flex-grow flex overflow-hidden">
+<!-- Sidebar Filter -->
+<aside class="w-64 glass-panel border-r border-outline-variant/10 p-6 flex flex-col gap-8 overflow-y-auto custom-scrollbar">
+<div>
+<h3 class="font-label-caps text-on-surface-variant mb-4">ERA</h3>
+<div class="flex flex-col gap-3">
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="form-checkbox bg-surface-container-high border-outline-variant rounded text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="text-body-sm text-on-surface group-hover:text-primary transition-colors">Neo-Futurism</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input checked="" class="form-checkbox bg-surface-container-high border-outline-variant rounded text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="text-body-sm text-on-surface group-hover:text-primary transition-colors">Classic Noir</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="form-checkbox bg-surface-container-high border-outline-variant rounded text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="text-body-sm text-on-surface group-hover:text-primary transition-colors">Cyberpunk</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="form-checkbox bg-surface-container-high border-outline-variant rounded text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="text-body-sm text-on-surface group-hover:text-primary transition-colors">Techno-Gothic</span>
+</label>
+</div>
+</div>
+<div>
+<h3 class="font-label-caps text-on-surface-variant mb-4">VIBE</h3>
+<div class="flex flex-wrap gap-2">
+<button class="px-3 py-1.5 rounded-full text-[12px] bg-surface-container-high text-on-surface-variant border border-outline-variant/10 hover:border-primary/40 transition-all">Moody</button>
+<button class="px-3 py-1.5 rounded-full text-[12px] bg-secondary-container text-on-secondary-container border border-secondary/20 shadow-sm">Cinematic</button>
+<button class="px-3 py-1.5 rounded-full text-[12px] bg-surface-container-high text-on-surface-variant border border-outline-variant/10 hover:border-primary/40 transition-all">Hyper-Real</button>
+<button class="px-3 py-1.5 rounded-full text-[12px] bg-surface-container-high text-on-surface-variant border border-outline-variant/10 hover:border-primary/40 transition-all">Grim</button>
+</div>
+</div>
+<div>
+<h3 class="font-label-caps text-on-surface-variant mb-4">COMPLEXITY</h3>
+<input class="w-full h-1.5 bg-surface-container-high rounded-lg appearance-none cursor-pointer accent-primary" type="range"/>
+<div class="flex justify-between mt-2">
+<span class="text-[10px] font-label-caps text-on-surface-variant">MINIMAL</span>
+<span class="text-[10px] font-label-caps text-on-surface-variant">DENSE</span>
+</div>
+</div>
+<div class="mt-auto">
+<button class="w-full py-2.5 rounded-lg border border-outline-variant/30 text-on-surface font-title-lg text-sm hover:bg-surface-variant transition-all">
+                        Reset Filters
+                    </button>
+</div>
+</aside>
+<!-- Discovery Grid -->
+<section class="flex-grow p-margin-desktop overflow-y-auto custom-scrollbar">
+<div class="max-w-6xl mx-auto">
+<header class="mb-10">
+<h1 class="font-display-md text-display-md text-primary-fixed mb-1">Trend Scout</h1>
+<p class="font-body-lg text-on-surface-variant">Discover and lock character archetypes for your next production.</p>
+</header>
+<!-- Grid Layout -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter">
+<!-- Card: Cyberpunk Rogue -->
+<div class="group relative aspect-[9/16] rounded-xl overflow-hidden bg-surface-container-low film-grain transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/5">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A high-fidelity cinematic 9:16 portrait of a Cyberpunk Rogue, neon violet and amber lighting reflecting off a wet leather jacket, futuristic neural implants glowing faintly, dark urban background, moody noir atmosphere, 8k render." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDG_r1YLAsN4zweUqEJO5FKAyLFKcJ-EyW28lMELB2U1OsTQRdi_pZ0X9VBEpjX5_nxCUhg4vG5xaRR_hivwokU4XzX-iGvhgQLFSzzc8vtDwhUDcXKU7TP3xEhEuka25g6BoF8X_TS6fY6ohp-V3FhDkRbLoF26pbTI754WF7ON-VJMr2mJtt_Ph2Hrr7a-4thW1ImQ3KZGpiTKAint87X_7eIdiXQv4SZ9Yv9VsVe99MOHyC1y8YuBrsIxQRfBZsGLhs8-fujY-V"/>
+<div class="absolute inset-0 scrim-gradient z-10"></div>
+</div>
+<div class="absolute top-4 right-4 z-20">
+<div class="bg-black/60 backdrop-blur-md px-2 py-1 rounded-md flex items-center gap-1.5 border border-white/10">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="text-tabular-nums text-xs text-on-surface">98%</span>
+</div>
+</div>
+<div class="absolute inset-x-0 bottom-0 p-5 z-20">
+<h3 class="font-display-md text-xl text-white mb-1">Cyberpunk Rogue</h3>
+<p class="text-xs text-on-surface-variant mb-4">Era: 2077 | Vibe: Aggressive</p>
+<div class="flex gap-2">
+<button class="flex-grow bg-primary text-on-primary py-2 rounded-lg text-xs font-bold transition-all hover:brightness-110 active:scale-95">
+                                        Lock Archetype
+                                    </button>
+<button class="p-2 bg-white/10 backdrop-blur-md text-white rounded-lg hover:bg-white/20 transition-all">
+<span class="material-symbols-outlined text-sm">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card: Noir Detective -->
+<div class="group relative aspect-[9/16] rounded-xl overflow-hidden bg-surface-container-low film-grain transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/5">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A high-fidelity cinematic 9:16 portrait of a Noir Detective in a long trench coat, holding a glowing cigarette, backlit by a flickering street lamp, heavy shadows, film grain texture, deep blacks and sepia tones, cinematic noir aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBp0Ts0Cx-XIp1gGf-aQyUgh0c1gvj39_V3G2yePs80RI2Wzk_To9MP4LiukaL22Nwtpw0kpGj66cNXXvE7M9CXobRTYnVPcpH-7IlopOvoVW_vEmsr6RN7Rra_cViR2iv71JnMtZIgAfcn4yJdmnkSZMhfAwgHgFSqZwDrb2xc1yc9-JzoN6jx53D4MzXO3AhxeIQz-xfVOk__89KfY7tTyz_pk3qK4qERYrJqPUZoafVSSHasoBNcKwCKn5i0t6PE5MfvmEAR5Z3W"/>
+<div class="absolute inset-0 scrim-gradient z-10"></div>
+</div>
+<div class="absolute top-4 right-4 z-20">
+<div class="bg-black/60 backdrop-blur-md px-2 py-1 rounded-md flex items-center gap-1.5 border border-white/10">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="text-tabular-nums text-xs text-on-surface">92%</span>
+</div>
+</div>
+<div class="absolute inset-x-0 bottom-0 p-5 z-20">
+<h3 class="font-display-md text-xl text-white mb-1">Noir Detective</h3>
+<p class="text-xs text-on-surface-variant mb-4">Era: 1940 | Vibe: Stoic</p>
+<div class="flex gap-2">
+<button class="flex-grow bg-primary text-on-primary py-2 rounded-lg text-xs font-bold transition-all hover:brightness-110 active:scale-95">
+                                        Lock Archetype
+                                    </button>
+<button class="p-2 bg-white/10 backdrop-blur-md text-white rounded-lg hover:bg-white/20 transition-all">
+<span class="material-symbols-outlined text-sm">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card: Digital Ghost (Locked State) -->
+<div class="group relative aspect-[9/16] rounded-xl overflow-hidden bg-surface-container-low film-grain transform transition-all duration-500 border-2 border-secondary">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="A high-fidelity cinematic 9:16 portrait of a Digital Ghost, translucent skin with glowing internal circuitry, violet and electric blue color palette, ethereal lighting, floating in a void of data streams, hauntingly beautiful cinematic style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvoY7yul7zVR9rzU3Sf_ebQrQoxoLQ50GaBDAVorZ6k7nb-nRbVA28WyDAh9MBLL48yH3z99SsPkG5BYbBTPR8f1UaW424AM535BSy_p5TgAP5KynUYSuqVjXYQPd5PkPGHMm44_TMXsOmLHAioMTrEDIOd1GAcd7bZC04gcT50k0wqmjPRmTBhpzl2kwkg16aWraacvVLfewhs3613NyRihxyumvSH3fnctfQSrMsjvfw4vDEqVAn2eZmrIo1TnKWUmeP_ZjA9BGF"/>
+<div class="absolute inset-0 bg-secondary/20 z-10"></div>
+<div class="absolute inset-0 scrim-gradient z-20"></div>
+</div>
+<div class="absolute top-4 right-4 z-30">
+<div class="bg-secondary text-on-secondary px-2 py-1 rounded-md flex items-center gap-1.5 shadow-lg">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="font-label-caps text-[10px]">LOCKED</span>
+</div>
+</div>
+<div class="absolute inset-x-0 bottom-0 p-5 z-30">
+<h3 class="font-display-md text-xl text-white mb-1">Digital Ghost</h3>
+<p class="text-xs text-on-surface-variant mb-4">Era: Unknown | Vibe: Ethereal</p>
+<div class="flex gap-2">
+<button class="flex-grow bg-secondary/40 backdrop-blur-md text-on-secondary-container border border-secondary/30 py-2 rounded-lg text-xs font-bold transition-all">
+                                        Archetype Locked
+                                    </button>
+<button class="p-2 bg-white/10 backdrop-blur-md text-white rounded-lg hover:bg-white/20 transition-all">
+<span class="material-symbols-outlined text-sm">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card: The Fixer -->
+<div class="group relative aspect-[9/16] rounded-xl overflow-hidden bg-surface-container-low film-grain transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/5">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A high-fidelity cinematic 9:16 portrait of The Fixer, a sharp-dressed individual in a dark tailored suit, leaning against a luxury vintage car in a rain-slicked alleyway, cold blue rim lighting, high-contrast cinematic noir lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQabd-xksP6g8-XoaZkNKPL4uVMO_ookTD6DNwqyUNIrNsSfhNwD3DfDdSK5QvW7WK1AE46oyQtwPFIQNyiJvrs1ORJLh1UT0ADjnWi4y4I8jbZgaDzp0OcT4VUnzlu7BKZuejwDnezGC6B7Jgrr6imkQ09TsImRr1dP6Q1ck9TiyYiVG8W_9vW_84PwdoDV2FtOJm99bFJF028p3lYAGJhYr8xXxzfmG5PKuWOmvm2phXqHw7kpJmJ04oDEgN6lWSDQV_oSGjzhZO"/>
+<div class="absolute inset-0 scrim-gradient z-10"></div>
+</div>
+<div class="absolute top-4 right-4 z-20">
+<div class="bg-black/60 backdrop-blur-md px-2 py-1 rounded-md flex items-center gap-1.5 border border-white/10">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="text-tabular-nums text-xs text-on-surface">85%</span>
+</div>
+</div>
+<div class="absolute inset-x-0 bottom-0 p-5 z-20">
+<h3 class="font-display-md text-xl text-white mb-1">The Fixer</h3>
+<p class="text-xs text-on-surface-variant mb-4">Era: Contemporary | Vibe: Efficient</p>
+<div class="flex gap-2">
+<button class="flex-grow bg-primary text-on-primary py-2 rounded-lg text-xs font-bold transition-all hover:brightness-110 active:scale-95">
+                                        Lock Archetype
+                                    </button>
+<button class="p-2 bg-white/10 backdrop-blur-md text-white rounded-lg hover:bg-white/20 transition-all">
+<span class="material-symbols-outlined text-sm">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Additional Trends for Grid Density -->
+<!-- Card: Silent Assassin -->
+<div class="group relative aspect-[9/16] rounded-xl overflow-hidden bg-surface-container-low film-grain transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/5">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A high-fidelity cinematic 9:16 portrait of a Silent Assassin, half-masked with a metallic visor, eyes glowing dim red, stealth suit texture visible, deep shadows of a server room, red emergency lighting, professional studio lighting, cinematic wide-aperture look." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWvfbZkFH-WkPNPEds5Apb_5OvvYJtciwcDi2-CRlFvOXR5nZAKr6IYThWMxJbE1-lv1RuyoFnoxDwiyfJwbAngbtGqTXeuT8bjehtMZ6P6_y7v9bDAuBv4C2PIpRUwBjWQ_0E6n4PeqZkVkklKw9j_DIjonK40BPKZWGvfHSLRD7GnB0KUQzDlqs1NeJtvFiT3kZrxatzpffsUZ5oOwY3BHfLkntwoWb1NzJ368c6SP2yT-fLlWeX1Jx8P2yYv6hoDq5p5qdhhvS5"/>
+<div class="absolute inset-0 scrim-gradient z-10"></div>
+</div>
+<div class="absolute top-4 right-4 z-20">
+<div class="bg-black/60 backdrop-blur-md px-2 py-1 rounded-md flex items-center gap-1.5 border border-white/10">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="text-tabular-nums text-xs text-on-surface">76%</span>
+</div>
+</div>
+<div class="absolute inset-x-0 bottom-0 p-5 z-20">
+<h3 class="font-display-md text-xl text-white mb-1">Silent Assassin</h3>
+<p class="text-xs text-on-surface-variant mb-4">Era: 2040 | Vibe: Stealth</p>
+<div class="flex gap-2">
+<button class="flex-grow bg-primary text-on-primary py-2 rounded-lg text-xs font-bold transition-all hover:brightness-110 active:scale-95">
+                                        Lock Archetype
+                                    </button>
+<button class="p-2 bg-white/10 backdrop-blur-md text-white rounded-lg hover:bg-white/20 transition-all">
+<span class="material-symbols-outlined text-sm">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Empty State Slot -->
+<div class="border-2 border-dashed border-outline-variant/30 rounded-xl flex flex-col items-center justify-center p-8 text-center group cursor-pointer hover:border-primary/50 transition-all aspect-[9/16]">
+<div class="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant group-hover:text-primary">auto_fix_high</span>
+</div>
+<h4 class="font-title-lg text-sm text-on-surface mb-2">Generate Custom Trend</h4>
+<p class="text-xs text-on-surface-variant leading-relaxed">Use AI to scout a unique archetype based on your screenplay.</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Floating AI Prompt (Interaction) -->
+<div class="fixed bottom-8 right-8 z-50">
+<button class="flex items-center gap-3 bg-gradient-to-tr from-[#571bc1] to-[#d0bcff] p-4 rounded-2xl shadow-2xl shadow-secondary/30 hover:scale-105 transition-transform active:scale-95 group" id="ai-trigger">
+<span class="material-symbols-outlined text-on-secondary" style="font-variation-settings: 'FILL' 1;">spark</span>
+<span class="text-on-secondary font-bold text-sm">Draft Trend Scout</span>
+</button>
+</div>
+<!-- Micro-interaction JS -->
+<script>
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.add('scale-95');
+                setTimeout(() => this.classList.remove('scale-95'), 150);
+            });
+        });
+
+        const aiTrigger = document.getElementById('ai-trigger');
+        aiTrigger.addEventListener('mouseenter', () => {
+            // Subtle glow effect handled by Tailwind shadow-secondary/30
+        });
+    </script>
+</body></html>

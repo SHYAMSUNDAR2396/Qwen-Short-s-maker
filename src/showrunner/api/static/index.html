@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta content="width=device-width, initial-scale=1.0" name="viewport" />
+<title>Drama Studio</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "on-tertiary": "#68000f", "on-primary-fixed-variant": "#633f00", "surface-variant": "#333537",
+          "surface-dim": "#111415", "outline": "#9e8e7c", "on-surface-variant": "#d6c4af", "on-primary": "#452b00",
+          "surface-tint": "#ffb952", "on-error-container": "#ffdad6", "inverse-primary": "#825500",
+          "error-container": "#93000a", "on-secondary-fixed": "#23005c", "on-secondary-fixed-variant": "#5516be",
+          "tertiary-container": "#ff9c99", "outline-variant": "#514535", "on-background": "#e2e2e4",
+          "secondary-container": "#571bc1", "on-secondary": "#3c0091", "surface": "#111415",
+          "tertiary-fixed-dim": "#ffb3b0", "surface-container-highest": "#333537", "surface-container": "#1e2021",
+          "surface-container-high": "#282a2c", "primary-fixed": "#ffddb4", "on-tertiary-fixed-variant": "#92011a",
+          "surface-container-low": "#1a1c1d", "primary-container": "#f0a93b", "on-error": "#690005",
+          "on-tertiary-container": "#94041b", "error": "#ffb4ab", "surface-bright": "#37393b",
+          "inverse-on-surface": "#2f3132", "secondary": "#d0bcff", "primary-fixed-dim": "#ffb952",
+          "on-surface": "#e2e2e4", "tertiary-fixed": "#ffdad8", "background": "#111415",
+          "on-primary-container": "#644000", "tertiary": "#ffc4c2", "inverse-surface": "#e2e2e4",
+          "on-tertiary-fixed": "#410006", "on-primary-fixed": "#291800", "surface-container-lowest": "#0c0e10",
+          "primary": "#ffc981", "secondary-fixed": "#e9ddff", "secondary-fixed-dim": "#d0bcff",
+          "on-secondary-container": "#c4abff", "base-layer": "#0B0B0F", "surface-layer": "#15151C",
+          "elevated-layer": "#1C1C25", "crimson": "#E5484D",
+        },
+        borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.875rem", full: "9999px" },
+        spacing: {
+          "top-bar-height": "56px", gutter: "16px", "stack-gap": "8px", "rail-width": "64px",
+          "margin-desktop": "32px", "margin-mobile": "16px",
+        },
+        fontFamily: {
+          "display-lg": ["Playfair Display"], "display-md": ["Playfair Display"],
+          "display-md-mobile": ["Playfair Display"], "body-lg": ["Inter"], "body-sm": ["Inter"],
+          "title-lg": ["Inter"], "label-caps": ["Inter"], "tabular-nums": ["Inter"],
+        },
+        fontSize: {
+          "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }],
+          "display-md": ["32px", { lineHeight: "40px", fontWeight: "600" }],
+          "display-md-mobile": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+          "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+          "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "title-lg": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+          "label-caps": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+          "tabular-nums": ["14px", { lineHeight: "20px", fontWeight: "500" }],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  /* Cinematic Noir shared primitives (consistent across every screen) */
+  body { background-color: #0B0B0F; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .film-grain { position: relative; }
+  .film-grain::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 10;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+  .glass-panel { background: rgba(21, 21, 28, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,0.1); }
+  .elevated-card, .rim-light, .cinematic-rim-light { background-color: #1C1C25; border-top: 1px solid rgba(255,255,255,0.1); box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+  .surface-noir { background-color: #15151C; }
+  .border-hairline { border-color: #2A2A33; }
+  .violet-glow:hover { box-shadow: 0 0 15px rgba(87, 27, 193, 0.5); }
+  .shimmer-bg, .shimmer { background: linear-gradient(90deg, #15151C 0%, #1e1e28 50%, #15151C 100%); background-size: 200% 100%; animation: shimmer-anim 1.6s infinite linear; }
+  @keyframes shimmer-anim { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  .fanned-stack-1 { transform: rotate(-6deg) translateX(-15px) scale(0.9); opacity: 0.6; z-index: 1; }
+  .fanned-stack-2 { transform: rotate(6deg) translateX(15px) scale(0.9); opacity: 0.6; z-index: 2; }
+  .fanned-stack-3 { transform: rotate(0) translateX(0) scale(1); z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+  .card-hover:hover .fanned-stack-1 { transform: rotate(-10deg) translateX(-25px) scale(0.95); opacity: 0.8; }
+  .card-hover:hover .fanned-stack-2 { transform: rotate(10deg) translateX(25px) scale(0.95); opacity: 0.8; }
+  .card-hover:hover .fanned-stack-3 { transform: scale(1.05); }
+  .fanned-transition { transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #111415; }
+  ::-webkit-scrollbar-thumb { background: #333537; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #514535; }
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body class="bg-background text-on-surface font-body-lg min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+<!-- SideNavBar -->
+<nav class="hidden md:flex flex-col items-center py-margin-desktop gap-stack-gap fixed left-0 top-0 h-full w-rail-width border-r border-white/10 bg-surface-container-lowest shadow-2xl z-50">
+  <div class="mb-8">
+    <span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">movie</span>
+  </div>
+  <div class="flex flex-col gap-6 w-full items-center flex-1" id="railNav">
+    <button data-view="dashboard" class="rail-btn flex flex-col items-center justify-center w-full py-3 text-on-surface-variant opacity-60 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 group">
+      <span class="material-symbols-outlined mb-1 group-hover:scale-110 transition-transform">dashboard</span>
+      <span class="font-label-caps text-[10px]">Dash</span>
+    </button>
+    <button data-view="new" class="rail-btn flex flex-col items-center justify-center w-full py-3 text-on-surface-variant opacity-60 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 group">
+      <span class="material-symbols-outlined mb-1 group-hover:scale-110 transition-transform">add_box</span>
+      <span class="font-label-caps text-[10px]">New</span>
+    </button>
+    <button data-view="trends" class="rail-btn flex flex-col items-center justify-center w-full py-3 text-on-surface-variant opacity-60 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 group">
+      <span class="material-symbols-outlined mb-1 group-hover:scale-110 transition-transform">trending_up</span>
+      <span class="font-label-caps text-[10px]">Trends</span>
+    </button>
+  </div>
+  <div class="mt-auto">
+    <button class="flex flex-col items-center justify-center w-full py-3 text-on-surface-variant opacity-60 hover:bg-surface-container-high hover:text-primary transition-colors scale-95 active:scale-90 group">
+      <span class="material-symbols-outlined mb-1 group-hover:scale-110 transition-transform">settings</span>
+    </button>
+  </div>
+</nav>
+
+<!-- BottomNavBar (Mobile) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full h-16 bg-surface-container-lowest border-t border-white/10 z-50 flex justify-around items-center px-4 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+  <button data-view="dashboard" class="rail-btn flex flex-col items-center justify-center p-2 text-on-surface-variant opacity-60"><span class="material-symbols-outlined">dashboard</span></button>
+  <button data-view="new" class="rail-btn flex flex-col items-center justify-center p-2 text-on-surface-variant opacity-60"><span class="material-symbols-outlined">add_box</span></button>
+  <button data-view="trends" class="rail-btn flex flex-col items-center justify-center p-2 text-on-surface-variant opacity-60"><span class="material-symbols-outlined">trending_up</span></button>
+</nav>
+
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 w-full md:w-[calc(100%-64px)] h-top-bar-height bg-surface/80 backdrop-blur-md border-b border-white/10 shadow-sm flex justify-between items-center px-margin-mobile md:px-margin-desktop z-40">
+  <div class="flex items-center gap-6 min-w-0">
+    <span class="font-display-md text-display-md-mobile text-primary tracking-tight shrink-0">Drama Studio</span>
+    <nav id="breadcrumb" class="hidden md:flex items-center gap-2 text-body-sm text-on-surface-variant min-w-0 truncate"></nav>
+  </div>
+  <div class="flex items-center gap-3 md:gap-4 shrink-0">
+    <span id="globalSpend" class="hidden items-center gap-1.5 bg-crimson/10 text-crimson border border-crimson/30 rounded-full px-3 py-1 font-tabular-nums text-tabular-nums">
+      <span class="material-symbols-outlined text-[16px]">monetization_on</span>
+      <span id="globalSpendVal">$0.00</span>
+    </span>
+    <span id="modeBadge" class="px-2 py-1 bg-surface-container-high rounded text-[11px] font-label-caps text-on-surface-variant border border-white/10 uppercase tracking-wider">…</span>
+    <span class="material-symbols-outlined text-on-surface-variant hidden md:inline">account_circle</span>
+  </div>
+</header>
+
+<!-- Main Content Canvas -->
+<main class="md:ml-rail-width pt-top-bar-height pb-24 md:pb-0 min-h-screen">
+  <div id="content"></div>
+</main>
+
+<div class="toast-container fixed bottom-4 right-4 flex flex-col gap-2 z-[200]"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

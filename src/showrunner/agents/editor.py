@@ -11,8 +11,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .. import config
 from ..budget import BudgetLedger
-from ..assembly import compose, subtitles
+from ..assembly import compose, music, subtitles
 from ..state import ShowState
 
 
@@ -52,6 +53,18 @@ def run(
     combined_audio: str | None = None
     if audio_files:
         combined_audio = str(compose.concat_audio(audio_files, out / "audio_combined.wav"))
+
+    # Underlay background music, ducked beneath the voiceover. Best-effort:
+    # any failure (no ffmpeg filter, bad music dir) falls back to voice-only
+    # rather than blocking the episode.
+    if combined_audio and config.ADD_MUSIC:
+        try:
+            combined_audio = music.mix_music(
+                combined_audio, out / "audio_scored.wav",
+                genre=state.genre, duration_s=float(offset),
+            )
+        except Exception as e:
+            print(f"  [editor] music mix skipped: {e}")
 
     final = compose.stitch(
         clips,

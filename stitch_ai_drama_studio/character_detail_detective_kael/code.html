@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Noir Studio | Detective Kael</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#1e2021",
+                        "on-tertiary-fixed": "#410006",
+                        "on-tertiary-fixed-variant": "#92011a",
+                        "on-primary-fixed-variant": "#633f00",
+                        "primary-fixed": "#ffddb4",
+                        "tertiary": "#ffc4c2",
+                        "surface-container-lowest": "#0c0e10",
+                        "secondary-fixed": "#e9ddff",
+                        "on-primary-fixed": "#291800",
+                        "error": "#ffb4ab",
+                        "surface-container-high": "#282a2c",
+                        "on-tertiary-container": "#94041b",
+                        "error-container": "#93000a",
+                        "tertiary-container": "#ff9c99",
+                        "surface-dim": "#111415",
+                        "surface-container-highest": "#333537",
+                        "on-surface": "#e2e2e4",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#e2e2e4",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "inverse-on-surface": "#2f3132",
+                        "primary": "#ffc981",
+                        "on-secondary-container": "#c4abff",
+                        "tertiary-fixed-dim": "#ffb3b0",
+                        "primary-fixed-dim": "#ffb952",
+                        "on-primary-container": "#644000",
+                        "secondary": "#d0bcff",
+                        "on-background": "#e2e2e4",
+                        "surface": "#111415",
+                        "primary-container": "#f0a93b",
+                        "tertiary-fixed": "#ffdad8",
+                        "outline": "#9e8e7c",
+                        "on-secondary-fixed": "#23005c",
+                        "surface-variant": "#333537",
+                        "outline-variant": "#514535",
+                        "on-error": "#690005",
+                        "background": "#111415",
+                        "on-tertiary": "#68000f",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "surface-container-low": "#1a1c1d",
+                        "inverse-primary": "#825500",
+                        "secondary-container": "#571bc1",
+                        "surface-tint": "#ffb952",
+                        "on-surface-variant": "#d6c4af",
+                        "surface-bright": "#37393b",
+                        "on-primary": "#452b00",
+                        "on-secondary": "#3c0091"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "rail-width": "64px",
+                        "margin-desktop": "32px",
+                        "top-bar-height": "56px",
+                        "stack-gap": "8px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Playfair Display"],
+                        "title-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "tabular-nums": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "display-md-mobile": ["Playfair Display"],
+                        "display-md": ["Playfair Display"],
+                        "label-caps": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "tabular-nums": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "display-md-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "display-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24
+    }
+.scrim-bottom {
+    background: linear-gradient(to top, rgba(11, 11, 15, 0.9) 0%, rgba(11, 11, 15, 0) 100%)
+    }
+.rim-light {
+    border-top: 1px solid rgba(255, 255, 255, 0.1)
+    }
+.film-grain {
+    position: relative
+    }
+.film-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuD468bCbpkFMVR2ydGGZQjHrLXjPkerFSvq0ZHBwgebJmm4WJMMBUCAq4E7c6RfdPerf1O-2hdMvmLaW6nAmuVs0TuKYX0BRx8SSO28kOQs9MIQHOYVefxK6nu6Ps9xT5WPjSMDn-VeofykZ0zfPt56CqRX9hbbpsulsnZHu0HPP9ISiZXIXC4wZjmEKJlYrzeKY9Vyrz3TkjMgMPqa_uVqJQe82NX7nBreGIhf_dLDRnrKa2kytg8NOQYHO4B7hzp_lW8fH04K5zC_);
+    opacity: 0.05;
+    pointer-events: none
+    }
+.wave-bar {
+    animation: wave 1.2s ease-in-out infinite alternate
+    }
+@keyframes wave {
+    from {
+        height: 4px;
+        } to {
+        height: 24px;
+        }
+    }</style>
+</head>
+<body class="bg-surface text-on-surface font-body-lg selection:bg-primary selection:text-on-primary">
+<!-- Sidebar Navigation Shell -->
+<aside class="flex flex-col items-center py-gutter w-rail-width h-screen bg-surface-container border-r border-white/10 fixed left-0 top-0 z-50">
+<div class="mb-10">
+<span class="font-display-md text-display-md font-bold text-primary">N</span>
+</div>
+<nav class="flex flex-col gap-8 flex-1">
+<button class="flex flex-col items-center gap-1 group text-on-surface-variant hover:text-on-surface transition-all duration-300">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-[10px] uppercase tracking-tighter">Dash</span>
+</button>
+<button class="flex flex-col items-center gap-1 group text-on-surface-variant hover:text-on-surface transition-all duration-300">
+<span class="material-symbols-outlined">add_box</span>
+<span class="font-label-caps text-[10px] uppercase tracking-tighter">New</span>
+</button>
+<button class="flex flex-col items-center gap-1 group text-primary border-r-2 border-primary pr-1 transition-all duration-300">
+<span class="material-symbols-outlined">video_library</span>
+<span class="font-label-caps text-[10px] uppercase tracking-tighter">Library</span>
+</button>
+<button class="flex flex-col items-center gap-1 group text-on-surface-variant hover:text-on-surface transition-all duration-300">
+<span class="material-symbols-outlined">trending_up</span>
+<span class="font-label-caps text-[10px] uppercase tracking-tighter">Trends</span>
+</button>
+</nav>
+<button class="mt-auto text-on-surface-variant hover:text-on-surface transition-all duration-300">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</aside>
+<!-- Top Navigation Shell -->
+<header class="fixed top-0 right-0 left-[64px] flex justify-between items-center px-margin-desktop h-top-bar-height z-40 bg-surface-dim/80 backdrop-blur-md border-b border-white/10">
+<div class="flex items-center gap-4">
+<nav class="flex items-center gap-4 text-body-sm text-on-surface-variant">
+<span>Series</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="hover:text-on-surface cursor-pointer">Neon Shadows</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-on-surface font-bold">Detective Kael</span>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="bg-surface-container-lowest border border-outline-variant rounded-full py-1.5 pl-10 pr-4 text-body-sm w-64 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Search Assets..." type="text"/>
+</div>
+<div class="flex items-center gap-3">
+<div class="bg-on-tertiary-fixed text-on-tertiary-fixed-variant px-3 py-1 rounded-full font-tabular-nums flex items-center gap-1.5 border border-on-tertiary-fixed-variant/30">
+<span class="material-symbols-outlined text-[16px]">database</span>
+<span>1,250</span>
+</div>
+<button class="bg-primary text-on-primary font-bold px-4 py-1.5 rounded-lg text-body-sm hover:brightness-110 active:scale-95 transition-all">
+                    Director Mode
+                </button>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-on-surface transition-colors">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-on-surface transition-colors">account_circle</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="ml-[64px] pt-top-bar-height min-h-screen bg-surface-dim">
+<div class="max-w-[1440px] mx-auto p-margin-desktop flex flex-col gap-10">
+<!-- Hero Section -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+<div class="lg:col-span-5 relative aspect-[9/16] max-h-[700px] overflow-hidden rounded-xl shadow-2xl rim-light group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="A cinematic portrait of Detective Kael, a rugged man in his late 40s with sharp features and stubble, wearing a worn charcoal trench coat. He stands in a rain-slicked neon-lit alleyway of a futuristic noir city. The lighting is high-contrast with cool blue and vibrant pink neon reflections catching his face and coat. The aesthetic is deep charcoal, gritty, and atmospheric, mimicking professional film cinematography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuACZI7kjTUOfFB683wfT8QwF6rvm3TqV44jpDxthQBCjzqK41P_k5JR0kqoqr4gKMliJpgAH7KJIQwqEzJpT3NvlHN1PUYqRLKMnpYS9h0keeQ8qECsgm-lSMSv59MvEgJYAfVkjTIZiVSqToVIJgYdD3ak9RctytbsJpnQvY3vHHSKsYpLTboJIQ5avm2kQm_u4ZykQCCrdbrtM3bDCbJ0hAmC-wvXy1yiaxg6exAhh0UNYX1d4ydfnvXUmqvgJIom_ETCLq6wcQxr"/>
+<div class="absolute inset-0 scrim-bottom flex flex-col justify-end p-8 gap-4">
+<div class="flex flex-wrap gap-2">
+<span class="bg-primary text-on-primary px-3 py-1 rounded-full text-label-caps uppercase tracking-widest flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                                Protagonist
+                            </span>
+<span class="bg-surface-container-high/80 backdrop-blur-md text-primary px-3 py-1 rounded-full text-label-caps border border-primary/30 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
+                                Visual Identity Locked
+                            </span>
+</div>
+<h1 class="font-display-lg text-display-lg text-white leading-tight">Detective Kael</h1>
+</div>
+</div>
+<div class="lg:col-span-7 flex flex-col gap-10">
+<!-- Voice & Persona Section -->
+<div class="bg-surface-container p-8 rounded-xl rim-light film-grain relative">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined">record_voice_over</span>
+</div>
+<div>
+<h3 class="font-title-lg text-title-lg">Voice &amp; Persona</h3>
+<p class="text-body-sm text-on-surface-variant">Noir Detective (Gravelly/Deep)</p>
+</div>
+</div>
+<div class="flex items-center gap-1 h-8">
+<div class="w-[3px] bg-secondary wave-bar" style="animation-delay: 0.1s"></div>
+<div class="w-[3px] bg-secondary-fixed-dim wave-bar" style="animation-delay: 0.3s"></div>
+<div class="w-[3px] bg-secondary wave-bar" style="animation-delay: 0.2s"></div>
+<div class="w-[3px] bg-secondary-fixed-dim wave-bar" style="animation-delay: 0.5s"></div>
+<div class="w-[3px] bg-secondary wave-bar" style="animation-delay: 0.4s"></div>
+<div class="w-[3px] bg-secondary-fixed-dim wave-bar" style="animation-delay: 0.7s"></div>
+<div class="w-[3px] bg-secondary wave-bar" style="animation-delay: 0.6s"></div>
+</div>
+</div>
+<p class="text-on-surface-variant leading-relaxed italic border-l-2 border-primary/20 pl-6 py-2">
+                            "The rain doesn't wash anything away in Sector 4. It just moves the grime from one corner to another. I've spent twenty years trying to find what's missing, only to realize I was the one who lost it in the first place."
+                        </p>
+<div class="mt-6 flex flex-col gap-4">
+<h4 class="font-label-caps text-on-primary-fixed-variant uppercase">Background</h4>
+<p class="text-body-lg text-on-surface/80">
+                                A former elite enforcer for the Central Archive who turned rogue after uncovering the 'Shadow Memory' project. Haunted by a tragic past in the sub-zero levels of Sector 4, Kael navigates the neon labyrinth with a cynical eye and a heavy heart.
+                            </p>
+</div>
+</div>
+<!-- AI Attributes / Metadata Bento -->
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface-container-low p-6 rounded-xl border border-white/5 flex flex-col gap-2">
+<span class="font-label-caps text-secondary-fixed-dim uppercase tracking-wider">AI Model</span>
+<div class="flex items-center gap-2 text-title-lg font-bold">
+<span class="material-symbols-outlined text-secondary">bolt</span>
+<span>Cinematic-v4.2</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-6 rounded-xl border border-white/5 flex flex-col gap-2">
+<span class="font-label-caps text-primary uppercase tracking-wider">Consistency Score</span>
+<div class="flex items-center gap-2 text-title-lg font-bold">
+<span class="material-symbols-outlined text-primary">analytics</span>
+<span>98.4%</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Reference Portraits Section -->
+<section class="flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<h2 class="font-title-lg text-title-lg flex items-center gap-2">
+                        Reference Portraits
+                        <span class="text-body-sm text-on-surface-variant font-normal">(Consistency locked)</span>
+</h2>
+<button class="text-primary hover:underline text-body-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                        New Angle
+                    </button>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="relative aspect-[9/16] rounded-xl overflow-hidden rim-light group">
+<img class="w-full h-full object-cover" data-alt="Close-up character reference of Detective Kael's face, showing side profile under harsh blue lighting. Skin texture is detailed with stubble and a faint scar above the left eye. Deep charcoal and violet tones, cinematic noir style, ultra-high resolution texture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeH_mHmjnuH1EgKfzZoIYfPvV7LUMmy1M6ScAPX3oTG4RVa_87GdgBbZhjKug-vyzZoJwwJJGvQwpk6k_yYCylFnG1JqLExH3axizqM_oAzvkVYNr4nEqpGym5B5Y0HbHBpqt00c0TiypLAPfvP-d6m4Zg6FCdQt42uOt0N-AJFCCw98ZPHJa3GhwfQBmfic4WCXAYAF3OPny7jksD_os9O9-vJljglAr5owplnnolkoU2SlGJdyqi1qCCx8W9_9xDaLaFT_r6Xu4T"/>
+<div class="absolute top-3 right-3 bg-black/50 backdrop-blur-xl p-1.5 rounded-full border border-primary/40">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+</div>
+<div class="relative aspect-[9/16] rounded-xl overflow-hidden rim-light group">
+<img class="w-full h-full object-cover" data-alt="Medium character reference of Detective Kael from the chest up. He is adjusting his trench coat collar under warm orange street light. Gritty film grain effect, cinematic shadows, high-contrast dark environment with neon highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMB3T8JhJKzfVTe8WjthIs6oBAud2l_gMN0tbQNiwOMHIWS1gSDrltjX7hUyjtDcHgRmgzIRak3l0mObz2o9tHOS-a__DBf3d9KjLFbHjDuyhX49FUbtAcSTLCBEkjoMLz1tjGLuxARJqXnvCrmdhzmjJKLv7Ly_LRFG0Bw97SaoVHv2gdKnevc54MqMfr_4yoPoNQ7IWD3fEkwAreBbNh4uYuAM3DBt_LDW7RsEGexY8A6vBO5ETfA5M6s55_ayDOToKBCKjZbQmc"/>
+<div class="absolute top-3 right-3 bg-black/50 backdrop-blur-xl p-1.5 rounded-full border border-primary/40">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+</div>
+<div class="relative aspect-[9/16] rounded-xl overflow-hidden rim-light group">
+<img class="w-full h-full object-cover" data-alt="Wide character reference of Detective Kael sitting in a smoky bar. Soft light illuminating his face from below. Cinematic smoke textures, dark charcoal background, blue and magenta highlights, film noir aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGlQSVBTFgNQO8Dmf_am56N6HeUKulbqS4L0YZSLSvLP_x64S2gaIb_-Lr80jmg3ErUF0cXUUIkz0tjboJq1t-LXDgFfqxbaVZ9wxgo0mHUxB3SNTWehjHbkgdmipBR2RLzhvzFt0375IvXZ1fM7rbBv2S0UNCpbGgo90VuM3vts84nguQcuHOnHxS-5FNXpPBvt7xweBtw1Tjoen33Nz-Ncx3S4fhOSf7HJ0CY7c01mSHN9qL2A4Pbi_nRZFhmYfU2jF4KwTFEFr2"/>
+<div class="absolute top-3 right-3 bg-black/50 backdrop-blur-xl p-1.5 rounded-full border border-primary/40">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+</div>
+<div class="bg-surface-container-highest/20 border-2 border-dashed border-white/10 rounded-xl flex flex-col items-center justify-center gap-2 group cursor-pointer hover:bg-surface-container-highest/40 transition-colors">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[32px]">add_photo_alternate</span>
+</div>
+<span class="font-label-caps text-on-surface-variant">Generate Reference</span>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+<!-- Production History Section -->
+<section class="lg:col-span-2 flex flex-col gap-6">
+<h2 class="font-title-lg text-title-lg">Production History</h2>
+<div class="flex flex-col gap-4">
+<div class="bg-surface-container p-4 rounded-xl rim-light flex items-center gap-6 group hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="w-16 text-center">
+<span class="font-label-caps block text-on-primary-fixed-variant">E01</span>
+<span class="text-[10px] text-on-surface-variant uppercase">OCT 24</span>
+</div>
+<div class="w-24 aspect-video rounded-lg overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A cinematic film frame from Episode 1: The First Rain. Detective Kael is seen from behind walking into a dense fog in a futuristic city. Neon lights are blurred in the background. High contrast, cinematic noir style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCok6QOFj89cpOPc8cuuJKNW55ntE16B6fzE8IgYMVn58CBZHwcqDzmCdiCTwpardDYRq8JtSmyFWReJ9tY1yFiIxcDi-RdN5IdHLYWy0As62WX2YoQCCq6K3xyvJ5Ly46prVvZ6A-DSdW-F3WgPn2DUgd3HCoT-4l0SF9l-s7LumXZHhG4mgjYokG6KqPUzPjxsVWg_2jiwOIBvk11Wm6gRSSPJIR4i67_K674-K1UzBbJf9TDFeuqghi3bmEbwjtVLZWpLhxFdnb"/>
+</div>
+<div class="flex-1">
+<h4 class="font-bold text-on-surface">The Shadow's Edge</h4>
+<p class="text-body-sm text-on-surface-variant">Primary protagonist appearance. 42 segments rendered.</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_forward_ios</span>
+</div>
+<div class="bg-surface-container p-4 rounded-xl rim-light flex items-center gap-6 group hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="w-16 text-center">
+<span class="font-label-caps block text-on-primary-fixed-variant">E02</span>
+<span class="text-[10px] text-on-surface-variant uppercase">NOV 12</span>
+</div>
+<div class="w-24 aspect-video rounded-lg overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A cinematic film frame from Episode 2: Neon Ghost. Kael is illuminated by a flickering violet neon sign, staring at a digital memory projection. Cinematic atmosphere, grainy textures, dark violet and charcoal palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBcxyrNlk9TrlzQT2rLbkM01nYOCCJ9q_VJqoqA0jHV8q4KMl58jESeZU4dGVDRGwHx9Zp-SyXaPTFtXsGMK-1Cp0SaJttxCiZcg0ejHqScoMaGHxD4s0Qj9oi1Q2b-zsTb_IAUljjfX958uNYxuhRFxYLSUSikQWoYePjeOSzQT6-xCjUflfDkSTHVt5AgKQHYLDTKGzI0zj-dIMXCZsbnBth1mPR2RtzI2ZZMtyIUBTPXEX6YFPDkQIq7zL-PDB4TrxrUAVqFJgJt"/>
+</div>
+<div class="flex-1">
+<h4 class="font-bold text-on-surface">Digital Echoes</h4>
+<p class="text-body-sm text-on-surface-variant">Featured in flashback sequence. 18 segments rendered.</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_forward_ios</span>
+</div>
+<div class="bg-surface-container p-4 rounded-xl rim-light flex items-center gap-6 group hover:bg-surface-container-high transition-colors cursor-pointer border-l-4 border-primary/40">
+<div class="w-16 text-center">
+<span class="font-label-caps block text-on-primary-fixed-variant">E03</span>
+<span class="text-[10px] text-on-surface-variant uppercase">DEC 05</span>
+</div>
+<div class="w-24 aspect-video rounded-lg overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A cinematic film frame from Episode 3: The Cold Archive. Kael stands in a snowy futuristic wasteland, holding a gun. Extreme long shot with dramatic lighting and cool blue color grading." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3ltuJMWYrcysgsB9apWe64gfdiSlOX2g-hP1xBKz366-9nXUgrvV2dqNja86O6O3yhAaWA5Yw_vpU8jKmHA4p_DqefdExuP-VQgkuNu-2AdSgK8BWpmVtVb3T34p6qsuCTlf-p2naLgauwrY8VW1PiEpB5u8r_ofoWv_gQd3OuGujk4MWg12v6M3Bq0vIZDyT1YZh1_HjAIUdYxVXvkTk1f6aJ3BkV0AAEv2UjcPPFx7BaCbiGahAiwEfVd7e6HtJc_ru6l4dBrO5"/>
+</div>
+<div class="flex-1">
+<h4 class="font-bold text-on-surface">Frozen Truth</h4>
+<p class="text-body-sm text-on-surface-variant">In production. Current active scene: Sector 4 Wasteland.</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_forward_ios</span>
+</div>
+</div>
+</section>
+<!-- Alt Candidates Section -->
+<section class="flex flex-col gap-6">
+<h2 class="font-title-lg text-title-lg flex items-center gap-2">
+                        Alt Candidates
+                        <span class="bg-error-container text-error text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-tight">Rejected</span>
+</h2>
+<div class="grid grid-cols-1 gap-4">
+<div class="relative aspect-[16/9] rounded-xl overflow-hidden border border-error/20 grayscale opacity-60 group">
+<img class="w-full h-full object-cover" data-alt="Rejected AI character generation. A man who looks too young and clean-cut to be Detective Kael. The lighting is too bright and lacks the noir cinematic quality. The trench coat looks like modern fashion rather than a worn-out detective coat." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQKmK3ojBL-nK_DSiPCtdDDNykXdil8036w3GgEAi61yv5G6EIzDabmOV1BqHMz3zQSZ63s6KvkfdvZfQaZvDjBNNyumTWpeaSxbvpBLbbTovx0WMNmF3LT2zU566S9r3KFXmQx9N3AxSf6m80UJcjZxl6c8qrn8WeB9gmH39e3iaWXiZadb__2FO9esnLg4vBGOB6ys6B-ZMcXXIdBr15rdfcyGEC_VxwjOJwxqQdBOp1j_6HfL1zjNGlwZNK1QRir3fx_PpZbjOC"/>
+<div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="text-body-sm font-bold bg-error text-on-error px-4 py-2 rounded-lg">View Reason</span>
+</div>
+<div class="absolute bottom-3 left-3 bg-black/70 px-2 py-1 rounded text-[10px] font-label-caps">Inconsistent Age</div>
+</div>
+<div class="relative aspect-[16/9] rounded-xl overflow-hidden border border-error/20 grayscale opacity-60 group">
+<img class="w-full h-full object-cover" data-alt="Rejected AI character generation. The facial features are morphed and the lighting is flat. The background is overly saturated with neon colors, losing the gritty noir focus. Character does not match the established Kael profile." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPEXCRkEqYVImFe3KPycrAvf6DK0LrdTb-p0uXbagTy1jl1q6lCbBovDDEdDZwy4vQ0X2-EL1qzkKrnCfgzfgNGdrGkZFL9S7UdQu2EIr8mxWVkNigxxR8r4n5INpNGGumLEyxcGHSdZ1MZRFMc1J_IWz9LAocq6zkO2bySr4yxWVF-dCqqGh00aBKhjt7DFXVs4606TB-t91TDrpqv2JRkdQoYcNQcsfVWFNWqaLko6PrDLbtIUy_hvdzyH0jnQKj12TgR9PQ6hJI"/>
+<div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="text-body-sm font-bold bg-error text-on-error px-4 py-2 rounded-lg">View Reason</span>
+</div>
+<div class="absolute bottom-3 left-3 bg-black/70 px-2 py-1 rounded text-[10px] font-label-caps">Style Divergence</div>
+</div>
+</div>
+<div class="bg-violet-900/10 border border-violet-500/20 p-6 rounded-xl relative overflow-hidden group">
+<div class="absolute -top-4 -right-4 w-16 h-16 bg-violet-500/10 blur-2xl group-hover:bg-violet-500/20 transition-all"></div>
+<div class="flex items-center gap-3 mb-3">
+<span class="material-symbols-outlined text-violet-400">auto_awesome</span>
+<h4 class="font-bold text-violet-200">Selection Insight</h4>
+</div>
+<p class="text-body-sm text-on-surface-variant leading-snug">
+                            Current model weights prioritize 'weathered skin' and 'subtle desaturation' to maintain Kael's 98% consistency across episodic renders.
+                        </p>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Floating Action Button Contextual Suppression: Not showing on Details screen per instructions -->
+<script>
+        // Micro-interaction for the voice waveform
+        const waveBars = document.querySelectorAll('.wave-bar');
+        waveBars.forEach(bar => {
+            bar.style.height = Math.floor(Math.random() * 20 + 5) + 'px';
+            setInterval(() => {
+                bar.style.height = Math.floor(Math.random() * 20 + 5) + 'px';
+            }, 500 + Math.random() * 500);
+        });
+    </script>
+</body></html>

@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "drama-studio",
+      "runtimeExecutable": "/Users/shyamsundar/Documents/Qwen Short's maker/.venv/bin/python",
+      "runtimeArgs": ["-m", "uvicorn", "showrunner.api.app:app", "--port", "8010"],
+      "port": 8010,
+      "env": { "SHOWRUNNER_MOCK": "1" }
+    }
+  ]
+}
