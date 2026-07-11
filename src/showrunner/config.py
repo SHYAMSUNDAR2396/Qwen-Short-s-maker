@@ -61,8 +61,8 @@ class Tier(str, Enum):
 
 # --- Text / reasoning models (OpenAI-compatible chat) ---------------------
 TEXT_MODELS = {
-    Tier.DRAFT: "qwen-2.5-72b-instruct",   # cheap drafts, routing, prompt-expansion
-    Tier.FINAL: "qwen-2.5-72b-instruct",    # workhorse for scene writing + critique
+    Tier.DRAFT: "qwen3.5-397b-a17b",   # cheap drafts, routing, prompt-expansion
+    Tier.FINAL: "qwen3.5-397b-a17b",    # workhorse for scene writing + critique
 }
 # Reserved for the final story-bible pass / hardest narrative reasoning:
 TEXT_MODEL_MAX = "llama-3.1-405b-instruct"
@@ -104,7 +104,7 @@ SIZE_1080P = "1080*1920"
 # video: USD per second; text: USD per 1M tokens (in, out); image: per image.
 PRICES = {
     "ltx-2-i2v": {"720p": 0.08, "1080p": 0.12},
-    "qwen-2.5-72b-instruct": {"in": 0.0, "out": 0.0},   # free tier
+    "qwen3.5-397b-a17b": {"in": 0.0, "out": 0.0},   # free tier
     "llama-3.1-405b-instruct": {"in": 0.0, "out": 0.0},
     "qwen-image": {"image": 0.02},
     "flux.1-kontext-dev": {"image": 0.02},
